@@ -11,6 +11,12 @@ export async function misComprasRequest() {
   return response.data;
 }
 
+// Una página del historial: { compras, pagina, total, totalPaginas, montoTotal }
+export async function misComprasPaginaRequest(pagina, limite = 3) {
+  const response = await api.get('/pagos/mis-compras', { params: { pagina, limite } });
+  return response.data;
+}
+
 // Al volver de Mercado Pago: confirma el pago y da acceso al curso al instante
 export async function confirmarPagoRequest(paymentId) {
   const response = await api.post('/pagos/confirmar', { paymentId });

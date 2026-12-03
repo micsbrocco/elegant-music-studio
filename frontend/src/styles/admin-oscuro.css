@@ -349,3 +349,12 @@
 .admin-tema-oscuro .landing-interruptor-seg--abiertos .portal-segmento.activo { color: #fff; }
 .admin-tema-oscuro .landing-interruptor-seg--proximamente .portal-segmento.activo { color: #2a2104; }
 .admin-tema-oscuro .landing-video-manija { color: rgba(255, 255, 255, 0.4); }
+
+/* Celular: dorados un poco más suaves en el modo oscuro */
+@media (max-width: 1000px) {
+  .admin-shell.admin-tema-oscuro {
+    --ui-gold: #b8962e;
+    --ui-gold-hover: #c4a136;
+    --ui-gold-text: #cdb055;
+  }
+}

@@ -1056,7 +1056,7 @@
 .vivo-programa-clase-icono { color: var(--ui-success); display: inline-flex; }
 
 /* Tarjeta de compra */
-.vivo-pagina-compra { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 16px; }
+.vivo-pagina-compra { align-self: start; display: flex; flex-direction: column; gap: 16px; }
 .vivo-compra { overflow: hidden; }
 .vivo-portada {
   position: relative;
@@ -1099,6 +1099,30 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+.vivo-portada-marco { position: relative; }
+.vivo-portada-quitar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  cursor: pointer;
+}
+.vivo-portada-quitar:hover { background: var(--ui-danger, #c62828); }
+.vivo-portada-error {
+  margin: 0;
+  padding: 10px 24px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-danger, #c62828);
 }
 .vivo-compra-cuerpo { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .vivo-precio-fila { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
@@ -1360,3 +1384,101 @@
     cursor: pointer;
   }
 }
+
+/* ---------- Página del curso en el celular: desplegables, de a uno abierto ---------- */
+.vivo-pagina-celular {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 16px;
+}
+.vivo-desplegable {
+  min-width: 0;
+  background: var(--ed-canvas);
+  border: 1px solid var(--ed-border);
+  border-radius: var(--ui-r-lg);
+  scroll-margin-top: 84px;
+  overflow: hidden;
+}
+.vivo-desplegable-cabecera {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border: none;
+  background: transparent;
+  color: var(--ui-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.vivo-desplegable-cabecera svg { flex: 0 0 auto; color: var(--ui-gold-text); transition: transform 0.2s; }
+.vivo-desplegable.abierto .vivo-desplegable-cabecera { border-bottom: 1px solid var(--ed-border); }
+.vivo-desplegable.abierto .vivo-desplegable-cabecera svg { transform: rotate(180deg); }
+.vivo-desplegable-cuerpo { min-width: 0; padding: 16px 18px 18px; }
+/* Las tarjetas de adentro pierden el marco: ya lo da el desplegable */
+.vivo-desplegable-cuerpo .vivo-tarjeta { border: none; box-shadow: none; background: transparent; border-radius: 0; }
+.vivo-desplegable-cuerpo .vivo-compra { margin: -16px -18px -18px; }
+.vivo-desplegable-cuerpo .vivo-compra-cuerpo { padding: 18px; }
+.vivo-desplegable-cuerpo .vivo-instructores { padding: 0; }
+.vivo-desplegable-cuerpo .vivo-instructores-cabecera p { display: none; }
+.vivo-desplegable-cuerpo .vivo-pagina-migas { display: none; }
+.vivo-desplegable-cuerpo .vivo-pagina-titulo { font-size: 26px; }
+.vivo-desplegable-cuerpo .vivo-pagina-descripcion { margin-bottom: 0; font-size: 15px; }
+.vivo-desplegable-cuerpo .vivo-stats { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; gap: 10px; }
+.vivo-desplegable-cuerpo .vivo-stat { box-shadow: none; }
+.vivo-desplegable-cuerpo .vivo-stat-quitar { opacity: 1; }
+.vivo-desplegable-cuerpo .vivo-programa { border: 1px solid var(--ed-border); border-radius: var(--ui-r-lg); }
+.vivo-desplegable-accion { margin-bottom: 14px; }
+.vivo-pagina-celular > .vivo-checklist { border: 1px solid var(--ed-border); box-shadow: none; }
+@media (max-width: 1000px) {
+  /* Nada se sale de la pantalla hacia los costados */
+  .editor-curso-page { max-width: 100%; overflow-x: clip; }
+}
+
+/* ---------- Clases en el celular: lista de módulos y la clase en pantallas separadas ---------- */
+.vivo-modulo-plegar { display: none; }
+.vivo-cursada--celular .vivo-modulo-plegar { display: inline-flex; color: var(--ui-gold-text); }
+.vivo-modulo-plegar svg { transition: transform 0.2s; }
+.vivo-modulo-plegar.abierto svg { transform: rotate(180deg); }
+.vivo-cursada--celular .vivo-lateral { position: static; height: auto; box-shadow: none; }
+.vivo-cursada--clase .vivo-centro { padding: 0; }
+.vivo-volver-lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 16px 0 4px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--ed-border);
+  border-radius: var(--ui-r-pill);
+  background: var(--ed-canvas);
+  color: var(--ui-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vivo-volver-lista svg { color: var(--ui-gold-text); }
+.vivo-clase-vista--celular .vivo-titulo-clase { font-size: 24px; }
+.vivo-clase-vista--celular .vivo-pagina-celular { padding-top: 12px; }
+.vivo-desplegable-cuerpo .vivo-video { border-radius: var(--ui-r-md, 12px); }
+.vivo-desplegable-cuerpo .vivo-seccion { margin: 0; }
+.vivo-desplegable-cuerpo .vivo-seccion-cabecera { margin: 0 0 10px; justify-content: flex-end; }
+.vivo-desplegable-cuerpo .vivo-bloques { margin: 0; }
+.vivo-celular-navegacion { display: flex; gap: 10px; margin-top: 20px; }
+.vivo-celular-navegacion .vivo-nav { flex: 1; }
+.vivo-volver-lista { margin-bottom: 14px; }
+.vivo-desplegable-cuerpo .vivo-video-campo { flex-direction: column; align-items: stretch; width: 100%; }
+.vivo-desplegable-cuerpo .vivo-video-campo input,
+.vivo-desplegable-cuerpo .vivo-video-campo button { width: 100%; box-sizing: border-box; }
+.vivo-desplegable-cuerpo .vivo-video-vacio { padding: 24px 16px; }
+.vivo-desplegable-cuerpo .vivo-video:has(.vivo-video-vacio) { aspect-ratio: auto; }
+.vivo-desplegable-cuerpo .vivo-video-vacio { position: static; }
+.vivo-desplegable-cuerpo .vivo-video-campo input { flex: none; }
+.vivo-desplegable-cuerpo .vivo-video-campo input { box-sizing: border-box; }

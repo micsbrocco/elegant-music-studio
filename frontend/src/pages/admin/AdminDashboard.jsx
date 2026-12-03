@@ -58,12 +58,24 @@ function formatearMontoCorto(valor) {
 // área de relleno, y un tooltip que sigue al punto más cercano al mouse.
 function GraficoLineaVentas({ datos }) {
   const svgRef = useRef(null);
+  const contenedorRef = useRef(null);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  // El gráfico se dibuja con el ancho real (sin estirar), así el texto no se deforma en el celular
+  const [ancho, setAncho] = useState(600);
+  useEffect(() => {
+    const el = contenedorRef.current;
+    if (!el) return undefined;
+    const medir = () => setAncho(Math.max(260, Math.round(el.clientWidth)));
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
-  const ancho = 600;
   const alto = 260;
-  const padL = 54;
+  const angosto = ancho < 480;
+  const padL = angosto ? 46 : 54;
   const padR = 12;
   const padT = 16;
   const padB = 30;
@@ -103,14 +115,14 @@ function GraficoLineaVentas({ datos }) {
   const activo = hoverIndex !== null ? puntos[hoverIndex] : null;
 
   return (
-    <div className="admin-dash-grafico">
+    <div className="admin-dash-grafico" ref={contenedorRef}>
       <svg
         ref={svgRef}
         className="admin-dash-grafico-svg"
         viewBox={`0 0 ${ancho} ${alto}`}
-        preserveAspectRatio="none"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setHoverIndex(null)}
+        onPointerMove={handleMouseMove}
+        onPointerDown={handleMouseMove}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHoverIndex(null); }}
       >
         <g className="admin-dash-grafico-grid">
           {niveles.map((v, i) => (
@@ -147,9 +159,12 @@ function GraficoLineaVentas({ datos }) {
           />
         ))}
         {puntos.map((p, i) => (
-          <text key={i} className="admin-dash-grafico-xtick" x={p.x} y={alto - 6}>
-            {p.etiqueta}
-          </text>
+          // En pantallas angostas con muchos puntos, se muestra una etiqueta sí y otra no
+          (!angosto || n <= 7 || i % 2 === 0) && (
+            <text key={i} className="admin-dash-grafico-xtick" x={p.x} y={alto - 6}>
+              {p.etiqueta}
+            </text>
+          )
         ))}
         <rect className="admin-dash-grafico-overlay" x={padL} y={padT} width={chartW} height={chartH} />
       </svg>

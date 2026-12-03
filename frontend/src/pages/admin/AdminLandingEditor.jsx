@@ -211,16 +211,16 @@ function MosaicoFoto({ valor, subiendo, onSubir, onCambiar, redonda = false, eti
   );
 }
 
+// Los ID de YouTube tienen siempre 11 caracteres
+const ID_YOUTUBE = /^[a-zA-Z0-9_-]{11}$/;
+
 function extraerIdYoutube(valor) {
   if (!valor) return '';
   const texto = valor.trim();
-  const patrones = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/,
-  ];
-  for (const patron of patrones) {
-    const match = texto.match(patron);
-    if (match) return match[1];
-  }
+  const match = texto.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  if (match) return match[1];
   return texto; // asumimos que ya nos pasaron el ID directamente
 }
 
@@ -398,25 +398,26 @@ function AdminLandingEditor() {
     });
   }
 
-  // Al pegar un link, el título se completa solo con el del video de YouTube.
-  // Solo si el campo está vacío o tiene un título que se completó solo antes
-  // (lo que haya escrito la persona no se pisa).
-  const titulosAutomaticos = useRef(new Set());
+  // Al pegar el link de otro video, el título se reemplaza por el del video
+  // de YouTube y la descripción se borra. Después se pueden editar a mano.
   async function cambiarLinkProduccion(i, valor) {
     const id = extraerIdYoutube(valor);
     const anterior = contenido.producciones[i].id;
     actualizarProduccion(i, 'id', id);
-    if (id === anterior || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+    if (id === anterior || !ID_YOUTUBE.test(id)) return;
+    // La descripción era del video anterior: se borra
+    setContenido((prev) => ({
+      ...prev,
+      producciones: prev.producciones.map((p, j) => (j === i ? { ...p, descripcion: '' } : p)),
+    }));
     try {
       const titulo = await obtenerTituloYoutubeRequest(id);
       if (!titulo) return;
-      titulosAutomaticos.current.add(titulo);
       setContenido((prev) => ({
         ...prev,
-        producciones: prev.producciones.map((p) => {
-          const reemplazable = !p.titulo.trim() || titulosAutomaticos.current.has(p.titulo);
-          return p.id === id && reemplazable ? { ...p, titulo } : p;
-        }),
+        producciones: prev.producciones.map((p, j) => (
+          j === i && p.id === id ? { ...p, titulo } : p
+        )),
       }));
     } catch {
       // Si YouTube no responde, el título queda para completarlo a mano
@@ -692,7 +693,7 @@ function AdminLandingEditor() {
               const tarjeta = (
               <VideoOrdenable key={clavesVideos[i]} id={clavesVideos[i]} numero={i + 1}>
                 <div className="landing-video-miniatura">
-                  {produccion.id ? (
+                  {ID_YOUTUBE.test(produccion.id) ? (
                     <img src={`https://img.youtube.com/vi/${produccion.id}/mqdefault.jpg`} alt="" />
                   ) : (
                     <span className="landing-foto-vacia"><IconoImagen /></span>
@@ -712,7 +713,7 @@ function AdminLandingEditor() {
                     <input type="text" value={produccion.titulo} onChange={(e) => actualizarProduccion(i, 'titulo', e.target.value)} className="admin-input" />
                   </Campo>
                   <Campo etiqueta="Descripción">
-                    <input type="text" value={produccion.descripcion} onChange={(e) => actualizarProduccion(i, 'descripcion', e.target.value)} className="admin-input" />
+                    <input type="text" value={produccion.descripcion} onChange={(e) => actualizarProduccion(i, 'descripcion', e.target.value)} className="admin-input" placeholder="Opcional" />
                   </Campo>
                 </div>
                 {i > 0 && (

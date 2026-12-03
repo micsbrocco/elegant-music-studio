@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ModalPagina from './ModalPagina';
+import { HistorialCompras } from './ModalCompras';
 import { useAuth } from '../context/AuthContext';
 import {
   obtenerPerfilRequest,
@@ -16,7 +17,7 @@ const MAX_BIO = 400;
 // acordeón donde solo una sección está abierta a la vez. Al abrir una sección
 // se ven los datos; para modificarlos se toca el lápiz. Al cerrar una sección
 // sin guardar, se descartan los cambios.
-function ModalCuenta() {
+function ModalCuenta({ pestanaInicial = 'datos' }) {
   const { usuario, actualizarUsuario, logout } = useAuth();
   const navigate = useNavigate();
   const esInstructor = usuario?.rol === 'admin' || usuario?.rol === 'profesor';
@@ -26,6 +27,8 @@ function ModalCuenta() {
   const [errorCarga, setErrorCarga] = useState('');
   const [abierta, setAbierta] = useState(null); // 'datos' | 'bio' | 'password' | null
   const [recienGuardada, setRecienGuardada] = useState(null);
+  // Pestañas: datos de la cuenta o historial de compras (/mis-compras abre la segunda)
+  const [pestana, setPestana] = useState(pestanaInicial);
 
   useEffect(() => {
     obtenerPerfilRequest()
@@ -65,7 +68,7 @@ function ModalCuenta() {
   }
 
   return (
-    <ModalPagina titulo="Mi cuenta" ancho={520}>
+    <ModalPagina titulo="Mi cuenta" ancho={560}>
       {cargando ? (
         <p className="modal-texto-suave">Cargando...</p>
       ) : !perfil ? (
@@ -74,7 +77,27 @@ function ModalCuenta() {
         <>
           <Identidad perfil={perfil} rol={usuario?.rol} onFotoSubida={(p) => alGuardar(null, p)} />
 
-          <div className="acordeon">
+          <div className="cuenta-pestanas" role="tablist" aria-label="Secciones de la cuenta">
+            {[{ id: 'datos', etiqueta: 'Datos' }, { id: 'compras', etiqueta: 'Historial de compras' }].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={pestana === p.id}
+                className={`cuenta-pestana ${pestana === p.id ? 'activa' : ''}`}
+                onClick={() => setPestana(p.id)}
+              >
+                {p.etiqueta}
+              </button>
+            ))}
+          </div>
+
+          {pestana === 'compras' ? (
+            <div className="cuenta-pestana-panel" role="tabpanel">
+              <HistorialCompras />
+            </div>
+          ) : (
+          <div className="acordeon" role="tabpanel">
             <SeccionAcordeon
               id="datos"
               titulo="Datos personales"
@@ -113,6 +136,7 @@ function ModalCuenta() {
               <SeccionPassword onGuardado={() => alGuardar('password')} />
             </SeccionAcordeon>
           </div>
+          )}
 
           <button type="button" className="cuenta-cerrar-sesion" onClick={handleLogout}>
             <IconoSalir />

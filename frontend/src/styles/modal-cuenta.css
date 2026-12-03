@@ -538,3 +538,72 @@
 .modal-pagina .btn-primary:hover:not(:disabled) {
   background: var(--ui-btn-bg-hover);
 }
+
+/* ---------- Pestañas de Mi cuenta: Datos / Historial de compras ---------- */
+.cuenta-pestanas {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ui-fill, rgba(18, 18, 20, 0.055));
+}
+.cuenta-pestana {
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-text-2);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.cuenta-pestana:hover { color: var(--ui-ink, var(--ui-text)); }
+.cuenta-pestana:focus-visible { outline: none; box-shadow: var(--ui-focus); }
+.cuenta-pestana.activa {
+  background: #fff;
+  color: var(--ui-ink, var(--ui-text));
+  box-shadow: 0 1px 3px rgba(18, 18, 20, 0.12);
+}
+.modal-tema-oscuro .cuenta-pestanas { background: rgba(255, 255, 255, 0.06); }
+.modal-tema-oscuro .cuenta-pestana.activa { background: rgba(255, 255, 255, 0.12); box-shadow: none; }
+.cuenta-pestana-panel { min-height: 120px; }
+
+/* Todo el texto de la ventana en Manrope (botones y campos incluidos) */
+.modal-pagina :is(button, input, textarea, select, a, p, span, h2, h3, li) { font-family: var(--ui-font); }
+
+@media (max-width: 640px) {
+  .cuenta-pestana { font-size: 13.5px; padding: 0 8px; }
+}
+
+/* ---------- Historial de compras: de a 3, con flechas ---------- */
+.modal-compras-lista.cargando { opacity: 0.55; transition: opacity 0.15s; }
+.modal-compras-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+.modal-compras-flecha {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-line, rgba(18, 18, 20, 0.12));
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-ink, var(--ui-text));
+  cursor: pointer;
+}
+.modal-compras-flecha svg { color: var(--ui-gold-text, #8a6d16); }
+.modal-compras-flecha:hover:not(:disabled) { background: var(--ui-fill, rgba(18, 18, 20, 0.05)); }
+.modal-compras-flecha:disabled { opacity: 0.35; cursor: default; }
+.modal-compras-rango { font-size: 13px; font-weight: 600; color: var(--ui-text-2); font-variant-numeric: tabular-nums; }
+.modal-tema-oscuro .modal-compras-flecha { border-color: rgba(255, 255, 255, 0.14); }

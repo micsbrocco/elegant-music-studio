@@ -498,3 +498,13 @@ html, body, #root {
 }
 
 
+
+/* Sin el recuadro de color que pinta el celular al tocar un botón o un link
+   (es cuadrado y no respeta los bordes redondeados) */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Al hacer clic con el mouse no aparece el contorno de foco; con el teclado sí */
+:focus:not(:focus-visible) {
+  outline: none;
+}

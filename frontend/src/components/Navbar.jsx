@@ -26,15 +26,6 @@ function IconoPerfil() {
   );
 }
 
-
-function IconoCompras() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 01-8 0" />
-    </svg>
-  );
-}
-
 function IconoSalir() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -231,9 +222,6 @@ function Navbar() {
           <Link to="/perfil" state={{ backgroundLocation: fondo }} onClick={cerrarMenus} className="dropdown-item">
             <IconoPerfil /> Mi cuenta
           </Link>
-          <Link to="/mis-compras" state={{ backgroundLocation: fondo }} onClick={cerrarMenus} className="dropdown-item">
-            <IconoCompras /> Mis compras
-          </Link>
           <button onClick={handleLogout} className="dropdown-item dropdown-item-danger">
             <IconoSalir /> Cerrar sesión
           </button>
@@ -411,7 +399,6 @@ function Navbar() {
             <nav className="menu-movil-lista" aria-label="Tu cuenta">
               <FilaMenu to="/mis-cursos" onClick={cerrarMenus}>Mis cursos</FilaMenu>
               <FilaMenu to="/perfil" state={{ backgroundLocation: fondo }} onClick={cerrarMenus}>Mi cuenta</FilaMenu>
-              <FilaMenu to="/mis-compras" state={{ backgroundLocation: fondo }} onClick={cerrarMenus}>Mis compras</FilaMenu>
               {!navReducida && usuario.rol === 'admin' && <FilaMenu to="/admin" onClick={cerrarMenus}>Panel de administrador</FilaMenu>}
               {!navReducida && usuario.rol === 'profesor' && <FilaMenu to="/panel-instructor" onClick={cerrarMenus}>Editar cursos</FilaMenu>}
             </nav>

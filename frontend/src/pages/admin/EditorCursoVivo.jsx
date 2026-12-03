@@ -76,6 +76,50 @@ function formatearFechaHora(fecha) {
   return `${d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })} · ${d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
 }
 
+const FORMATOS_PORTADA = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Sección plegable del celular. Se abre de a una: quien la usa guarda cuál está abierta.
+function Desplegable({ id, titulo, abierta, onAlternar, children }) {
+  return (
+    <section id={`vivo-seccion-${id}`} className={`vivo-desplegable ${abierta ? 'abierto' : ''}`}>
+      <button type="button" className="vivo-desplegable-cabecera" aria-expanded={abierta} onClick={onAlternar}>
+        <span>{titulo}</span>
+        <IconoAbajo />
+      </button>
+      {abierta && <div className="vivo-desplegable-cuerpo">{children}</div>}
+    </section>
+  );
+}
+
+// Abre una sección y cierra la anterior; tocar la abierta la cierra.
+// Al cerrarse la de arriba la página se mueve: se lleva a la vista la que se abrió.
+function useUnaAbierta(inicial) {
+  const [abierta, setAbierta] = useState(inicial);
+  function alternar(id) {
+    const abrir = abierta !== id;
+    setAbierta(abrir ? id : null);
+    if (abrir) {
+      requestAnimationFrame(() => {
+        document.getElementById(`vivo-seccion-${id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    }
+  }
+  return [abierta, alternar, setAbierta];
+}
+
+// true en pantallas de celular (mismo corte que el CSS: 1000px)
+const CONSULTA_CELULAR = '(max-width: 1000px)';
+function useEsCelular() {
+  const [esCelular, setEsCelular] = useState(() => window.matchMedia(CONSULTA_CELULAR).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(CONSULTA_CELULAR);
+    const cambiar = () => setEsCelular(mq.matches);
+    mq.addEventListener('change', cambiar);
+    return () => mq.removeEventListener('change', cambiar);
+  }, []);
+  return esCelular;
+}
+
 function payloadCurso(g) {
   return {
     titulo: (g.titulo || '').trim(),
@@ -399,12 +443,19 @@ function EditorCursoVivo() {
     abrirClaseLocal(contenido);
   }
 
-  // En el celular la clase queda debajo de la lista: al elegir una, la pantalla baja hasta ella
+  // En el celular hay dos pantallas: la lista de módulos y clases, y la clase elegida
   const centroRef = useRef(null);
+  const esCelular = useEsCelular();
+  const [pantallaCelular, setPantallaCelular] = useState('lista');
   async function abrirClaseYMostrar(contenido) {
     await abrirClase(contenido);
     if (!window.matchMedia('(max-width: 1000px)').matches) return;
-    requestAnimationFrame(() => centroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    setPantallaCelular('clase');
+    window.scrollTo({ top: 0 });
+  }
+  function volverALista() {
+    setPantallaCelular('lista');
+    window.scrollTo({ top: 0 });
   }
 
   // ---------- Edición ----------
@@ -613,19 +664,34 @@ function EditorCursoVivo() {
 
   // ---------- Portada ----------
   const [subiendoPortada, setSubiendoPortada] = useState(false);
+  const [errorPortada, setErrorPortada] = useState('');
   async function subirPortada(e) {
     const archivo = e.target.files?.[0];
     e.target.value = '';
     if (!archivo) return;
+    setErrorPortada('');
+    // Mismos formatos y tamaño que acepta el servidor
+    if (!FORMATOS_PORTADA.includes(archivo.type)) {
+      setErrorPortada('Formato no admitido. Subí una imagen JPG, PNG o WEBP.');
+      return;
+    }
+    if (archivo.size > 20 * 1024 * 1024) {
+      setErrorPortada('La imagen pesa más de 20 MB. Elegí una más liviana.');
+      return;
+    }
     setSubiendoPortada(true);
     try {
       const { url } = await subirFotoCursoRequest(archivo);
       cambiarGeneral({ imagenPortada: url });
     } catch (err) {
-      mostrarError(err.response?.data?.error || 'No se pudo subir la imagen');
+      setErrorPortada(err.response?.data?.error || 'No se pudo subir la imagen. Probá de nuevo.');
     } finally {
       setSubiendoPortada(false);
     }
+  }
+  function quitarPortada() {
+    setErrorPortada('');
+    cambiarGeneral({ imagenPortada: '' });
   }
 
   // ---------- Publicación ----------
@@ -698,6 +764,8 @@ function EditorCursoVivo() {
   const claseActual = posicion >= 0 ? todasLasClases[posicion] : null;
   const anterior = posicion > 0 ? todasLasClases[posicion - 1] : null;
   const siguiente = posicion >= 0 && posicion < todasLasClases.length - 1 ? todasLasClases[posicion + 1] : null;
+  // Celular: la clase ocupa la pantalla; si se borró, se vuelve a la lista
+  const verClaseCelular = esCelular && pantallaCelular === 'clase' && Boolean(clase && claseActual);
 
   return (
     <div className="vivo editor-curso-page">
@@ -773,7 +841,13 @@ function EditorCursoVivo() {
       {error && <div className="error-box vivo-error">{error}</div>}
 
       {vista === 'clases' ? (
-        <div className="vivo-cursada">
+        <div className={`vivo-cursada ${esCelular ? `vivo-cursada--celular vivo-cursada--${verClaseCelular ? 'clase' : 'lista'}` : ''}`}>
+          {verClaseCelular && (
+            <button type="button" className="vivo-volver-lista" onClick={volverALista}>
+              <IconoIzq /> Módulos y clases
+            </button>
+          )}
+          {!verClaseCelular && (
           <PanelEstructura
             titulo={general.titulo}
             modulos={modulos}
@@ -788,8 +862,11 @@ function EditorCursoVivo() {
             onMoverClase={moverClaseA}
             anterior={anterior}
             siguiente={siguiente}
+            esCelular={esCelular}
           />
+          )}
 
+          {(!esCelular || verClaseCelular) && (
           <main className="vivo-centro" ref={centroRef}>
             {!clase || !claseActual ? (
               <div className="vivo-vacio">
@@ -821,14 +898,21 @@ function EditorCursoVivo() {
                 onMoverBloque={moverBloque}
                 onRecargarPreguntas={recargarPreguntas}
                 onEliminarPregunta={(idBloque, idPregunta) => pedirConfirmacion('¿Eliminar esta pregunta?', async () => { await eliminarPreguntaRequest(idPregunta); await recargarPreguntas(idBloque); })}
+                esCelular={esCelular}
               />
             )}
-            {clase && claseActual && (
-              <button type="button" className="vivo-volver-arriba" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                <IconoArriba /> Volver arriba
-              </button>
+            {verClaseCelular && (
+              <nav className="vivo-celular-navegacion" aria-label="Otras clases">
+                <button type="button" className="vivo-nav vivo-nav--anterior" disabled={!anterior} onClick={() => anterior && abrirClaseYMostrar(anterior)}>
+                  <IconoIzq /> Anterior
+                </button>
+                <button type="button" className="vivo-nav vivo-nav--siguiente" disabled={!siguiente} onClick={() => siguiente && abrirClaseYMostrar(siguiente)}>
+                  Siguiente <IconoDer />
+                </button>
+              </nav>
             )}
           </main>
+          )}
         </div>
       ) : (
         <PaginaCursoEnVivo
@@ -838,8 +922,10 @@ function EditorCursoVivo() {
           totalClases={todasLasClases.length}
           faltantes={faltantes}
           subiendoPortada={subiendoPortada}
+          errorPortada={errorPortada}
           onCambiar={cambiarGeneral}
           onSubirPortada={subirPortada}
+          onQuitarPortada={quitarPortada}
           onIrA={irAFaltante}
           onAbrirClase={abrirClase}
           instructores={(
@@ -1048,9 +1134,14 @@ const numeroDnd = (id) => parseInt(String(id).slice(2), 10);
 
 function PanelEstructura({
   titulo, modulos, claseAbiertaId, onAbrir, onAgregarModulo, onRenombrarModulo, onRenombrarClase,
-  onReordenarModulos, onMoverClase, onEliminarModulo, onAgregarClase, anterior, siguiente,
+  onReordenarModulos, onMoverClase, onEliminarModulo, onAgregarClase, anterior, siguiente, esCelular,
 }) {
   const [nuevoModulo, setNuevoModulo] = useState('');
+  // Celular: un módulo abierto a la vez (arranca abierto el de la clase elegida, o el primero)
+  const [moduloAbierto, setModuloAbierto] = useState(() => {
+    const conClase = modulos.find((m) => m.contenidos.some((c) => c.id === claseAbiertaId));
+    return (conClase || modulos[0])?.id ?? null;
+  });
   const [enviando, setEnviando] = useState(false);
   // Mientras se arrastra, la estructura se arma acá y recién se guarda al soltar
   const [vistaPrevia, setVistaPrevia] = useState(null); // [{ ...modulo, contenidos: [...] }]
@@ -1198,6 +1289,8 @@ function PanelEstructura({
                   numero={i + 1}
                   claseAbiertaId={claseAbiertaId}
                   onAbrir={onAbrir}
+                  abiertoCelular={esCelular ? moduloAbierto === modulo.id : undefined}
+                  onAlternarCelular={() => setModuloAbierto((actual) => (actual === modulo.id ? null : modulo.id))}
                   onRenombrar={(t) => onRenombrarModulo(modulo, t)}
                   onRenombrarClase={onRenombrarClase}
                   onEliminar={() => onEliminarModulo(modulo)}
@@ -1243,6 +1336,7 @@ function PanelEstructura({
         </form>
       </div>
 
+      {!esCelular && (
       <nav className="vivo-lateral-pie" aria-label="Otras clases">
         <button type="button" className="vivo-nav vivo-nav--anterior" disabled={!anterior} onClick={() => anterior && onAbrir(anterior)}>
           <IconoIzq /> Anterior
@@ -1251,6 +1345,7 @@ function PanelEstructura({
           Siguiente <IconoDer />
         </button>
       </nav>
+      )}
     </aside>
   );
 }
@@ -1264,13 +1359,17 @@ const IconoAgarrar = () => (
 );
 
 function ModuloEnVivo({
-  modulo, numero, claseAbiertaId, onAbrir, onRenombrar, onRenombrarClase, onEliminar, onAgregarClase,
+  modulo, numero, claseAbiertaId, onAbrir, abiertoCelular, onAlternarCelular, onRenombrar, onRenombrarClase, onEliminar,
+  onAgregarClase,
 }) {
   const [agregando, setAgregando] = useState(false);
   const [nuevaClase, setNuevaClase] = useState('');
   const [tipoNueva, setTipoNueva] = useState('video');
   const [enviando, setEnviando] = useState(false);
-  const [abierto, setAbierto] = useState(true);
+  const [abiertoPropio, setAbiertoPropio] = useState(true);
+  // En el celular lo decide el panel (uno abierto a la vez)
+  const abierto = abiertoCelular ?? abiertoPropio;
+  const alternar = abiertoCelular === undefined ? () => setAbiertoPropio((v) => !v) : onAlternarCelular;
   const {
     attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging,
   } = useSortable({ id: idModuloDnd(modulo.id) });
@@ -1304,7 +1403,7 @@ function ModuloEnVivo({
         <button
           type="button"
           className="vivo-modulo-numero"
-          onClick={() => setAbierto((v) => !v)}
+          onClick={alternar}
           aria-expanded={abierto}
           aria-label={abierto ? 'Plegar módulo' : 'Desplegar módulo'}
           title={abierto ? 'Plegar' : 'Desplegar'}
@@ -1323,6 +1422,18 @@ function ModuloEnVivo({
             obligatorio
           />
         </div>
+        {abiertoCelular !== undefined && (
+          <button
+            type="button"
+            className={`vivo-icono-boton vivo-modulo-plegar ${abierto ? 'abierto' : ''}`}
+            onClick={alternar}
+            onPointerDown={(e) => e.stopPropagation()}
+            aria-expanded={abierto}
+            aria-label={abierto ? 'Plegar módulo' : 'Desplegar módulo'}
+          >
+            <IconoAbajo />
+          </button>
+        )}
         <button
           type="button"
           className="vivo-icono-boton vivo-peligro vivo-modulo-eliminar"
@@ -1431,9 +1542,10 @@ function ClaseArrastrable({ clase, numero, activa, onAbrir, onRenombrar }) {
 function ClaseEnVivo({
   clase, modulo, numeroModulo, indiceEnModulo, bloques, preguntasPorBloque, subiendoArchivo, baseRuta, onCambiar,
   onSubirArchivos, onVerArchivo, onEliminar, onAgregarBloque, onCambiarTextoBloque, onEliminarBloque, onMoverBloque,
-  onRecargarPreguntas, onEliminarPregunta,
+  onRecargarPreguntas, onEliminarPregunta, esCelular,
 }) {
   const [linkVideo, setLinkVideo] = useState(clase.urlVideo || '');
+  const [seccionCelular, alternarSeccion] = useUnaAbierta(clase.tipo === 'video' ? 'video' : 'contenido');
   const [editandoVideo, setEditandoVideo] = useState(!clase.urlVideo);
   const [pestana, setPestana] = useState('archivos');
   const inputArchivo = useRef(null);
@@ -1486,8 +1598,8 @@ function ClaseEnVivo({
     </div>
   );
 
-  return (
-    <article className="vivo-clase-vista">
+  const cabecera = (
+    <>
       <div className="vivo-clase-arriba">
         <p className="vivo-breadcrumb">
           <span className="vivo-breadcrumb-modulo">Módulo {numeroModulo}: {modulo.titulo}</span>
@@ -1519,10 +1631,10 @@ function ClaseEnVivo({
         maxLength={200}
         obligatorio
       />
-
-      {clase.tipo === 'video' ? (
-        <>
-          <div className="vivo-video-fila">
+    </>
+  );
+  const panelVideo = (
+    <>
             <div className="vivo-video">
               {clase.urlVideo && !editandoVideo ? (
                 <>
@@ -1547,31 +1659,10 @@ function ClaseEnVivo({
                 </form>
               )}
             </div>
-
-            <div className="vivo-video-lateral">
-              <div className="vivo-tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={pestana === 'archivos'} className={pestana === 'archivos' ? 'activa' : ''} onClick={() => setPestana('archivos')}>
-                  <IconoDescarga /> Archivos {clase.archivos.length > 0 && <span className="vivo-tab-cantidad">{clase.archivos.length}</span>}
-                </button>
-                <button type="button" role="tab" aria-selected={pestana === 'preguntas'} className={pestana === 'preguntas' ? 'activa' : ''} onClick={() => setPestana('preguntas')}>
-                  <IconoPregunta /> Preguntas
-                </button>
-              </div>
-              <div className="vivo-tab-panel" role="tabpanel">
-                {pestana === 'archivos' ? archivos : preguntas}
-              </div>
-            </div>
-          </div>
-
-          <TextoRicoEditable
-            titulo="Notas de la lección"
-            valor={clase.contenidoTexto}
-            onCambiar={(html) => onCambiar({ contenidoTexto: html })}
-            placeholder="Todavía no hay notas. Tocá Editar para escribir lo que el alumno lee debajo del video: resumen, pasos, links…"
-          />
-        </>
-      ) : (
-        <>
+    </>
+  );
+  const panelBloques = (
+    <>
           <section className="vivo-bloques">
             {bloques.length === 0 && (
               <div className="vivo-vacio vivo-vacio--chico">
@@ -1613,6 +1704,72 @@ function ClaseEnVivo({
               </div>
             )}
           </section>
+    </>
+  );
+  const notas = (titulo) => (
+    <TextoRicoEditable
+      titulo={titulo}
+      valor={clase.contenidoTexto}
+      onCambiar={(html) => onCambiar({ contenidoTexto: html })}
+      placeholder="Todavía no hay notas. Tocá Editar para escribir lo que el alumno lee debajo del video: resumen, pasos, links…"
+    />
+  );
+
+  // Celular: la cabecera de la clase siempre a la vista y cada parte en un desplegable
+  if (esCelular) {
+    const secciones = clase.tipo === 'video'
+      ? [
+        { id: 'video', titulo: 'Video', contenido: panelVideo },
+        { id: 'notas', titulo: 'Notas de la lección', contenido: notas(null) },
+        { id: 'archivos', titulo: `Archivos${clase.archivos.length ? ` (${clase.archivos.length})` : ''}`, contenido: archivos },
+        { id: 'preguntas', titulo: 'Preguntas', contenido: preguntas },
+      ]
+      : [
+        { id: 'contenido', titulo: `Texto y quiz${bloques.length ? ` (${bloques.length})` : ''}`, contenido: panelBloques },
+        { id: 'archivos', titulo: `Archivos${clase.archivos.length ? ` (${clase.archivos.length})` : ''}`, contenido: archivos },
+        { id: 'preguntas', titulo: 'Preguntas', contenido: preguntas },
+      ];
+    return (
+      <article className="vivo-clase-vista vivo-clase-vista--celular">
+        {cabecera}
+        <div className="vivo-pagina-celular">
+          {secciones.map((sec) => (
+            <Desplegable key={sec.id} id={sec.id} titulo={sec.titulo} abierta={seccionCelular === sec.id} onAlternar={() => alternarSeccion(sec.id)}>
+              {sec.contenido}
+            </Desplegable>
+          ))}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="vivo-clase-vista">
+      {cabecera}
+      {clase.tipo === 'video' ? (
+        <>
+          <div className="vivo-video-fila">
+            {panelVideo}
+            <div className="vivo-video-lateral">
+              <div className="vivo-tabs" role="tablist">
+                <button type="button" role="tab" aria-selected={pestana === 'archivos'} className={pestana === 'archivos' ? 'activa' : ''} onClick={() => setPestana('archivos')}>
+                  <IconoDescarga /> Archivos {clase.archivos.length > 0 && <span className="vivo-tab-cantidad">{clase.archivos.length}</span>}
+                </button>
+                <button type="button" role="tab" aria-selected={pestana === 'preguntas'} className={pestana === 'preguntas' ? 'activa' : ''} onClick={() => setPestana('preguntas')}>
+                  <IconoPregunta /> Preguntas
+                </button>
+              </div>
+              <div className="vivo-tab-panel" role="tabpanel">
+                {pestana === 'archivos' ? archivos : preguntas}
+              </div>
+            </div>
+          </div>
+
+          {notas('Notas de la lección')}
+        </>
+      ) : (
+        <>
+          {panelBloques}
 
           <div className="vivo-bloques-extra">
             <section className="vivo-seccion">
@@ -1719,14 +1876,16 @@ function QuizEnVivo({ bloque, preguntas, onRecargar, onEliminarPregunta }) {
  * Página del curso: igual que la página de venta
  * ============================================================ */
 function PaginaCursoEnVivo({
-  general, categorias, modulos, totalClases, faltantes, subiendoPortada, onCambiar, onSubirPortada, onIrA, onAbrirClase,
-  instructores,
+  general, categorias, modulos, totalClases, faltantes, subiendoPortada, errorPortada, onCambiar, onSubirPortada, onQuitarPortada,
+  onIrA, onAbrirClase, instructores,
 }) {
   const inputPortada = useRef(null);
   const [nuevoIncluye, setNuevoIncluye] = useState(null);
   const [nuevaEstadistica, setNuevaEstadistica] = useState(null);
   const [eligiendoNivel, setEligiendoNivel] = useState(false);
   const [abiertos, setAbiertos] = useState(() => new Set(modulos[0] ? [modulos[0].id] : []));
+  const esCelular = useEsCelular();
+  const [seccionAbierta, abrirSeccion] = useUnaAbierta('compra');
 
   const incluye = general.incluye;
   const estadisticas = general.estadisticas;
@@ -1761,9 +1920,8 @@ function PaginaCursoEnVivo({
     return ICONOS_DISPONIBLES[(i + 1) % ICONOS_DISPONIBLES.length].value;
   }
 
-  return (
-    <div className="vivo-pagina">
-      <div className="vivo-pagina-principal">
+  const bloqueInfo = (
+      <>
         <nav className="vivo-pagina-migas">Cursos <span>/</span> {general.categoria || 'Categoría'}</nav>
 
         <div className="vivo-chips">
@@ -1823,7 +1981,10 @@ function PaginaCursoEnVivo({
           className="vivo-pagina-descripcion"
           multilinea
         />
-
+      </>
+    );
+  const bloqueDatos = (
+      <>
         <div className="vivo-stats">
           <div className="vivo-stat vivo-stat--modulos">
             <span className="vivo-stat-icono"><IconoCapas /></span>
@@ -1868,11 +2029,10 @@ function PaginaCursoEnVivo({
             <IconoMas /> Agregar dato destacado
           </button>
         </div>
-
-        <div className="vivo-programa-cabecera">
-          <h2 className="vivo-pagina-seccion">Programa</h2>
-          <button type="button" className="vivo-chip" onClick={() => onIrA({ vista: 'clases' })}><IconoLapiz /> Editar clases</button>
-        </div>
+      </>
+    );
+  const bloqueProgramaCuerpo = (
+      <>
         {modulos.length === 0 ? (
           <button type="button" className="vivo-tarjeta vivo-notas vivo-notas--vacio" onClick={() => onIrA({ vista: 'clases' })}>
             Todavía no hay módulos. Armalos en la pestaña Clases.
@@ -1914,20 +2074,29 @@ function PaginaCursoEnVivo({
             })}
           </div>
         )}
-      </div>
-
-      <aside className="vivo-pagina-compra">
+      </>
+    );
+  const bloqueCompra = (
+      <>
         <div className="vivo-tarjeta vivo-compra">
-          <button type="button" className="vivo-portada" onClick={() => inputPortada.current?.click()} disabled={subiendoPortada}>
-            {general.imagenPortada ? (
-              <img src={general.imagenPortada} alt="" />
-            ) : (
-              <span className="vivo-portada-vacia"><IconoImagen /> Subir portada</span>
+          <div className="vivo-portada-marco">
+            <button type="button" className="vivo-portada" onClick={() => inputPortada.current?.click()} disabled={subiendoPortada}>
+              {general.imagenPortada ? (
+                <img src={general.imagenPortada} alt="" />
+              ) : (
+                <span className="vivo-portada-vacia"><IconoImagen /> Subir portada</span>
+              )}
+              {general.imagenPortada && <span className="vivo-portada-cambiar"><IconoLapiz /> {subiendoPortada ? 'Subiendo…' : 'Cambiar portada'}</span>}
+              {!general.imagenPortada && subiendoPortada && <span className="vivo-portada-cambiar">Subiendo…</span>}
+            </button>
+            {general.imagenPortada && !subiendoPortada && (
+              <button type="button" className="vivo-portada-quitar" aria-label="Quitar portada" title="Quitar portada" onClick={onQuitarPortada}>
+                <IconoX />
+              </button>
             )}
-            {general.imagenPortada && <span className="vivo-portada-cambiar"><IconoLapiz /> {subiendoPortada ? 'Subiendo…' : 'Cambiar portada'}</span>}
-            {!general.imagenPortada && subiendoPortada && <span className="vivo-portada-cambiar">Subiendo…</span>}
-          </button>
-          <input ref={inputPortada} type="file" accept="image/*" hidden onChange={onSubirPortada} />
+          </div>
+          {errorPortada && <p className="vivo-portada-error" role="alert">{errorPortada}</p>}
+          <input ref={inputPortada} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onSubirPortada} />
 
           <div className="vivo-compra-cuerpo">
             <div className="vivo-precio-fila">
@@ -1984,7 +2153,10 @@ function PaginaCursoEnVivo({
             </button>
           </div>
         </div>
-
+      </>
+    );
+  const bloqueChecklist = (
+      <>
         <div className={`vivo-tarjeta vivo-checklist ${faltantes.length === 0 ? 'listo' : ''}`}>
           {faltantes.length === 0 ? (
             <p><IconoCheck /> Listo para publicar</p>
@@ -2001,7 +2173,54 @@ function PaginaCursoEnVivo({
             </>
           )}
         </div>
+      </>
+    );
 
+  // Celular: cada parte en un desplegable, de a uno abierto
+  if (esCelular) {
+    const secciones = [
+      { id: 'compra', titulo: 'Portada, precio y qué incluye', contenido: bloqueCompra },
+      { id: 'info', titulo: 'Categoría, título y descripción', contenido: bloqueInfo },
+      { id: 'datos', titulo: 'Datos destacados', contenido: bloqueDatos },
+      {
+        id: 'programa',
+        titulo: 'Programa',
+        contenido: (
+          <>
+            <button type="button" className="vivo-chip vivo-desplegable-accion" onClick={() => onIrA({ vista: 'clases' })}><IconoLapiz /> Editar clases</button>
+            {bloqueProgramaCuerpo}
+          </>
+        ),
+      },
+      { id: 'instructores', titulo: 'Instructores', contenido: instructores },
+    ];
+    return (
+      <div className="vivo-pagina-celular">
+        {bloqueChecklist}
+        {secciones.map((sec) => (
+          <Desplegable key={sec.id} id={sec.id} titulo={sec.titulo} abierta={seccionAbierta === sec.id} onAlternar={() => abrirSeccion(sec.id)}>
+            {sec.contenido}
+          </Desplegable>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="vivo-pagina">
+      <div className="vivo-pagina-principal">
+        {bloqueInfo}
+        {bloqueDatos}
+        <div className="vivo-programa-cabecera">
+          <h2 className="vivo-pagina-seccion">Programa</h2>
+          <button type="button" className="vivo-chip" onClick={() => onIrA({ vista: 'clases' })}><IconoLapiz /> Editar clases</button>
+        </div>
+        {bloqueProgramaCuerpo}
+      </div>
+
+      <aside className="vivo-pagina-compra">
+        {bloqueCompra}
+        {bloqueChecklist}
         {instructores}
       </aside>
     </div>

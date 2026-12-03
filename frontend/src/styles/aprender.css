@@ -2003,3 +2003,69 @@
 @media (prefers-reduced-motion: reduce) {
   .aprender-transicion-lateral { animation: none; }
 }
+
+/* ---- Porcentaje visto de una clase (lista del panel) ---- */
+.aprender-clase-visto {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-text-dim);
+}
+
+/* ---- Celular y tablet: el panel de clases es un cajón que entra desde la izquierda ---- */
+@media (max-width: 1100px) {
+  .aprender-layout--cajon .aprender-sidebar-izq,
+  .aprender-layout--cajon.panel-cerrado .aprender-sidebar-izq {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1001;
+    width: min(78vw, 380px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ap-bg);
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+    transform: translateX(0);
+    transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .aprender-layout--cajon.panel-cerrado .aprender-sidebar-izq {
+    transform: translateX(-105%);
+    box-shadow: none;
+  }
+  .aprender-layout--cajon .aprender-sidebar-scroll {
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .aprender-layout--cajon .aprender-clase-titulo {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .aprender-cajon-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.55);
+    animation: aprender-fondo-entra 200ms ease;
+  }
+  /* La solapa del borde izquierdo es la que abre el cajón */
+  .aprender-layout--cajon .aprender-panel-solapa {
+    width: 34px;
+    height: 64px;
+  }
+  /* Dorados más suaves en la pantalla chica (tema oscuro) */
+  .aprender-page:not(.aprender-tema-claro) {
+    --ap-amber: #b8962e;
+    --ap-amber-light: #cdb055;
+    --ap-btn-bg: linear-gradient(135deg, #d6bb6a, #b8962e);
+    --ap-btn-bg-hover: linear-gradient(135deg, #dcc277, #c09d33);
+    --ap-btn-sombra: 0 6px 16px -10px rgba(184, 150, 46, 0.5);
+  }
+}
+@keyframes aprender-fondo-entra { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .aprender-layout--cajon .aprender-sidebar-izq { transition: none; }
+  .aprender-cajon-fondo { animation: none; }
+}

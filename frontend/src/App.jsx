@@ -31,7 +31,6 @@ import AdminLandingEditor from './pages/admin/AdminLandingEditor';
 import Footer from './components/Footer';
 import Arrepentimiento from './pages/Arrepentimiento';
 import ModalCuenta from './components/ModalCuenta';
-import ModalCompras from './components/ModalCompras';
 
 function App() {
   const location = useLocation();
@@ -157,7 +156,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={cursosCerrados ? <Navigate to="/registro" replace /> : <Registro />} />
           <Route path="/perfil" element={<RutaProtegida><ModalCuenta /></RutaProtegida>} />
-          <Route path="/mis-compras" element={<RutaProtegida><ModalCompras /></RutaProtegida>} />
+          <Route path="/mis-compras" element={<RutaProtegida><ModalCuenta pestanaInicial="compras" /></RutaProtegida>} />
           <Route path="*" element={null} />
         </Routes>
       )}

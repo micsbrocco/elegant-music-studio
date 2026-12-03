@@ -11,6 +11,9 @@ import ReproductorClase from '../components/ReproductorClase';
 import { videoConSeguimiento } from '../utils/videoSeguimiento';
 import { htmlSeguro } from '../utils/htmlSeguro';
 
+// Mismo corte que el CSS de la cursada para celular y tablet
+const CONSULTA_CELULAR = '(max-width: 1100px)';
+
 const ICONOS_TIPO = {
   video: (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -122,7 +125,35 @@ function CursoAprender() {
       return true;
     }
   });
+  // Celular: el panel es un cajón que entra desde la izquierda, arranca cerrado
+  // y se cierra solo al elegir una clase
+  const [esCelular, setEsCelular] = useState(() => window.matchMedia(CONSULTA_CELULAR).matches);
+  const [cajonAbierto, setCajonAbierto] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(CONSULTA_CELULAR);
+    const cambiar = () => { setEsCelular(mq.matches); setCajonAbierto(false); };
+    mq.addEventListener('change', cambiar);
+    return () => mq.removeEventListener('change', cambiar);
+  }, []);
+  // Con el cajón abierto, la página de atrás no scrollea
+  useEffect(() => {
+    if (!esCelular || !cajonAbierto) return undefined;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function esc(e) { if (e.key === 'Escape') setCajonAbierto(false); }
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.body.style.overflow = anterior;
+      document.removeEventListener('keydown', esc);
+    };
+  }, [esCelular, cajonAbierto]);
+  const panelVisible = esCelular ? cajonAbierto : panelAbierto;
+
   function alternarPanel() {
+    if (esCelular) {
+      setCajonAbierto((v) => !v);
+      return;
+    }
     setPanelAbierto((prev) => {
       const siguiente = !prev;
       try {
@@ -231,6 +262,7 @@ function CursoAprender() {
   // (se acaba de pedir), así que se pasa el recién cargado.
   function irAContenido(contenido, _todos, progresoActual = progreso) {
     if (!contenido) return;
+    setCajonAbierto(false);
     // Cierra el cartel de "Te falta…" / finalización aunque sea la misma clase
     setMostrarFinalizacion(false);
     setContenidoActual(contenido);
@@ -582,10 +614,15 @@ function CursoAprender() {
         </div>
       </div>
 
-      <div className={`aprender-layout ${panelAbierto ? '' : 'panel-cerrado'}`}>
+      <div className={`aprender-layout ${panelVisible ? '' : 'panel-cerrado'} ${esCelular ? 'aprender-layout--cajon' : ''}`}>
+
+        {/* Celular: fondo oscuro detrás del cajón; tocarlo lo cierra */}
+        {esCelular && cajonAbierto && (
+          <div className="aprender-cajon-fondo" onClick={() => setCajonAbierto(false)} aria-hidden="true" />
+        )}
 
         {/* Con el panel oculto, una solapa en el borde izquierdo lo vuelve a mostrar */}
-        {!panelAbierto && (
+        {!panelVisible && (
           <button
             type="button"
             className="aprender-panel-solapa"
@@ -603,7 +640,7 @@ function CursoAprender() {
 
         {/* Sidebar izquierda: progreso + navegación de módulos, todo dentro de un único panel.
             Se oculta con el ícono que está al lado del título del curso. */}
-        <aside className="aprender-sidebar-izq" id="aprender-panel-izq" inert={!panelAbierto}>
+        <aside className="aprender-sidebar-izq" id="aprender-panel-izq" inert={!panelVisible}>
           <div className="aprender-sidebar-scroll">
             <div className="aprender-sidebar-ruta">
               <div className="aprender-sidebar-ruta-fila">
@@ -612,7 +649,7 @@ function CursoAprender() {
                   type="button"
                   className="aprender-panel-ocultar"
                   onClick={alternarPanel}
-                  aria-expanded={panelAbierto}
+                  aria-expanded={panelVisible}
                   aria-controls="aprender-panel-izq"
                   aria-label="Ocultar el panel"
                   title="Ocultar el panel"
@@ -771,7 +808,7 @@ function CursoAprender() {
             </div>
           </div>
 
-          {navegacion}
+          {!esCelular && navegacion}
         </aside>
 
         {/* Contenido central: scrollea de forma independiente del panel izquierdo */}
@@ -999,7 +1036,7 @@ function CursoAprender() {
               </div>
             </>
           )}
-          {!panelAbierto && renderNavegacion(true)}
+          {(!panelAbierto || esCelular) && renderNavegacion(true)}
         </div>
       </div>
     </div>

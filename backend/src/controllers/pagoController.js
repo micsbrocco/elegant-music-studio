@@ -258,11 +258,22 @@ async function confirmarPago(req, res) {
 }
 
 // Historial de compras del usuario logueado (solo sus propios pagos).
+const ESTADOS_PAGO_APROBADO = ['aprobado', 'simulado_aprobado'];
+const MAX_POR_PAGINA = 20;
+
+// Historial de compras del usuario. Con ?pagina=N&limite=M devuelve solo esa
+// página (más el total de compras y de lo pagado); sin parámetros, la lista entera.
 async function misCompras(req, res) {
   try {
+    const where = { inscripcion: { idUsuario: req.usuario.id } };
+    const paginado = req.query.pagina !== undefined;
+    const limite = Math.min(MAX_POR_PAGINA, Math.max(1, parseInt(req.query.limite, 10) || 3));
+    const pagina = Math.max(1, parseInt(req.query.pagina, 10) || 1);
+
     const pagos = await prisma.pago.findMany({
-      where: { inscripcion: { idUsuario: req.usuario.id } },
-      orderBy: { fechaPago: 'desc' },
+      where,
+      orderBy: [{ fechaPago: 'desc' }, { id: 'desc' }],
+      ...(paginado ? { skip: (pagina - 1) * limite, take: limite } : {}),
       select: {
         id: true,
         monto: true,
@@ -278,17 +289,30 @@ async function misCompras(req, res) {
       },
     });
 
-    res.json(
-      pagos.map((p) => ({
-        id: p.id,
-        monto: p.monto,
-        estado: p.estado,
-        metodo: p.metodo,
-        fechaPago: p.fechaPago,
-        idTransaccionExterna: p.idTransaccionExterna,
-        curso: p.inscripcion.curso,
-      }))
-    );
+    const compras = pagos.map((p) => ({
+      id: p.id,
+      monto: p.monto,
+      estado: p.estado,
+      metodo: p.metodo,
+      fechaPago: p.fechaPago,
+      idTransaccionExterna: p.idTransaccionExterna,
+      curso: p.inscripcion.curso,
+    }));
+
+    if (!paginado) return res.json(compras);
+
+    const [total, suma] = await Promise.all([
+      prisma.pago.count({ where }),
+      prisma.pago.aggregate({ where: { ...where, estado: { in: ESTADOS_PAGO_APROBADO } }, _sum: { monto: true } }),
+    ]);
+    res.json({
+      compras,
+      pagina,
+      limite,
+      total,
+      totalPaginas: Math.max(1, Math.ceil(total / limite)),
+      montoTotal: Number(suma._sum.monto || 0),
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'No se pudieron cargar tus compras' });

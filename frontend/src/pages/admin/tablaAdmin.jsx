@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 
 // Piezas compartidas por las tablas del panel admin: formato de datos, íconos,
 // búsqueda normalizada y el botón de ordenar.
@@ -99,7 +99,22 @@ function IconoOrden() {
 // Botón dentro del buscador que abre la lista de órdenes posibles
 export function MenuOrden({ opciones, orden, onChange }) {
   const [abierto, setAbierto] = useState(false);
+  const [corrimiento, setCorrimiento] = useState(0);
   const ref = useRef(null);
+  const menuRef = useRef(null);
+
+  // Si el menú no entra en la pantalla (celular), se corre hacia adentro
+  useLayoutEffect(() => {
+    if (!abierto || !menuRef.current) { setCorrimiento(0); return; }
+    const margen = 12;
+    const r = menuRef.current.getBoundingClientRect();
+    const base = r.left - corrimiento;
+    const derecha = base + r.width;
+    let x = 0;
+    if (base < margen) x = margen - base;
+    else if (derecha > window.innerWidth - margen) x = window.innerWidth - margen - derecha;
+    setCorrimiento(x);
+  }, [abierto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!abierto) return undefined;
@@ -133,7 +148,7 @@ export function MenuOrden({ opciones, orden, onChange }) {
         <IconoOrden />
       </button>
       {abierto && (
-        <div className="admin-orden-menu" role="menu">
+        <div className="admin-orden-menu" role="menu" ref={menuRef} style={corrimiento ? { transform: `translateX(${corrimiento}px)` } : undefined}>
           {opciones.map((o) => (
             <button
               key={`${o.col}-${o.dir}`}
