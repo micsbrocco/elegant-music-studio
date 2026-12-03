@@ -3,6 +3,7 @@ const { INSCRIPCION_VIGENTE } = require('../utils/inscripcionVigente');
 const supabase = require('../config/supabase');
 const { puedeOperarSobreCurso, puedeVerContenidoCurso, idCursoDeContenido } = require('../utils/permisosCurso');
 const { limpiarHtml } = require('../utils/htmlSeguro');
+const { firmarUrlVideo, limpiarUrlVideo } = require('../utils/videoFirmado');
 
 // Bucket privado de Supabase para material de clases (PDFs, ZIPs, audio, etc.): a diferencia
 // de "perfiles" (fotos de portada y de perfil, público), este bucket NO es público. El acceso
@@ -59,7 +60,7 @@ async function crearContenido(req, res) {
         tipo,
         visible: visible !== false,
         contenidoTexto: tipo === 'video' ? (limpiarHtml(contenidoTexto) || null) : null,
-        urlVideo: tipo === 'video' ? (urlVideo || null) : null,
+        urlVideo: tipo === 'video' ? (limpiarUrlVideo(urlVideo) || null) : null,
         archivos: archivosNormalizados.length ? { create: archivosNormalizados } : undefined,
       },
       include: { archivos: { orderBy: { orden: 'asc' } }, bloques: true },
@@ -109,6 +110,7 @@ async function obtenerContenido(req, res) {
         orden: 0,
       }];
     }
+    contenido.urlVideo = firmarUrlVideo(contenido.urlVideo);
     res.json(contenido);
   } catch (error) {
     console.error(error);
@@ -155,7 +157,7 @@ async function editarContenido(req, res) {
           // "bloques": solo dejan de mostrarse, así cambiar de pestaña en el
           // editor y guardar no borra lo que ya estaba cargado.
           contenidoTexto: contenidoTexto !== undefined ? (limpiarHtml(contenidoTexto) || null) : contenidoExistente.contenidoTexto,
-          urlVideo: urlVideo !== undefined ? (urlVideo || null) : contenidoExistente.urlVideo,
+          urlVideo: urlVideo !== undefined ? (limpiarUrlVideo(urlVideo) || null) : contenidoExistente.urlVideo,
           // Las columnas legacy quedan en null: a partir de ahora los archivos
           // viven únicamente en la tabla ArchivoContenido.
           archivoDescargable: null,

@@ -4,6 +4,7 @@ const supabase = require('../config/supabase');
 const { puedeOperarSobreCurso } = require('../utils/permisosCurso');
 const { notificar, escapar } = require('../utils/notificar');
 const { instructoresDelCurso } = require('../utils/instructoresCurso');
+const { firmarUrlVideo } = require('../utils/videoFirmado');
 
 // Antes de dejar un curso "activo" (visible en el catálogo), nos aseguramos de que
 // ningún bloque de quiz (dentro de una clase de tipo "bloques") haya quedado sin
@@ -256,6 +257,8 @@ async function obtenerCurso(req, res) {
           modulo.contenidos = modulo.contenidos.filter((c) => c.visible);
         }
         modulo.contenidos.forEach((contenido) => {
+          // Link de Bunny con vencimiento (si está configurada la clave)
+          contenido.urlVideo = firmarUrlVideo(contenido.urlVideo);
           if ((!contenido.archivos || contenido.archivos.length === 0) && contenido.archivoDescargable) {
             contenido.archivos = [{
               id: `legacy-${contenido.id}`,
