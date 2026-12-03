@@ -49,8 +49,14 @@ const ICONO_STAT = Object.fromEntries(ICONOS_DISPONIBLES.map((o) => [o.value, o]
 
 // Links de YouTube / Vimeo como los copia cualquiera → dirección para insertar el video
 export function aUrlEmbed(texto) {
-  const url = (texto || '').trim();
+  let url = (texto || '').trim();
   if (!url) return '';
+  // Si pegan el código completo del reproductor (<iframe src="...">), se usa solo el link
+  const iframe = url.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
+  if (iframe) url = iframe[1].replace(/&amp;/g, '&');
+  // Link del panel de Bunny (dash.bunny.net/stream/BIBLIOTECA/...?vid=ID): se arma el del reproductor
+  const panelBunny = url.match(/dash\.bunny\.net\/stream\/(\d+)\/.*[?&]vid=([\w-]+)/);
+  if (panelBunny) return `https://player.mediadelivery.net/embed/${panelBunny[1]}/${panelBunny[2]}`;
   const yt = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
   if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
   const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
