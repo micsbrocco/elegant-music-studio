@@ -56,3 +56,9 @@ export async function obtenerUrlArchivoRequest(archivoId) {
   const response = await api.get(`/contenidos/archivos/${archivoId}/url`);
   return response.data;
 }
+
+// Admin o instructor: link de video de Bunny con vencimiento para la vista previa del editor
+export async function firmarVideoEditorRequest(url) {
+  const response = await api.post('/contenidos/firmar-video', { url });
+  return response.data;
+}

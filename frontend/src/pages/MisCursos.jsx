@@ -53,7 +53,7 @@ function elegirDestacado(inscripciones) {
 
 function MisCursos() {
   const { usuario } = useAuth();
-  const { cursosCerrados } = useSitio();
+  const { cursosCerrados, vistaPreviaEquipo } = useSitio();
 
   const [inscripciones, setInscripciones] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -126,12 +126,26 @@ function MisCursos() {
             <Destacado inscripcion={destacado} />
           )}
 
-          {inscripciones.length === 0 ? (
-            <div className="portal-vacio">
-              <p className="portal-vacio-titulo">Todavía no tenés cursos</p>
-              <p className="portal-vacio-texto">Abajo tenés algunos para empezar, o mirá el catálogo completo.</p>
-              <Link to="/cursos" className="btn btn-primary btn-sm">Ver catálogo</Link>
+          {vistaPreviaEquipo && (
+            <div className="portal-aviso-equipo" role="status">
+              <strong>Vista previa</strong> · Modo Próximamente
             </div>
+          )}
+
+          {inscripciones.length === 0 && vistaPreviaEquipo ? null : inscripciones.length === 0 ? (
+            cursosCerrados ? (
+              // Modo "Próximamente": todavía no hay cursos a la venta
+              <div className="portal-vacio">
+                <p className="portal-vacio-titulo">Los cursos llegan muy pronto</p>
+                <p className="portal-vacio-texto">Estamos preparando los primeros cursos. Cuando estén disponibles, los vas a ver acá.</p>
+              </div>
+            ) : (
+              <div className="portal-vacio">
+                <p className="portal-vacio-titulo">Todavía no tenés cursos</p>
+                <p className="portal-vacio-texto">Abajo tenés algunos para empezar, o mirá el catálogo completo.</p>
+                <Link to="/cursos" className="btn btn-primary btn-sm">Ver catálogo</Link>
+              </div>
+            )
           ) : (
             <section aria-label="Tus cursos">
               <FiltroSegmentado opciones={pestanas} valor={filtro} onCambiar={setFiltro} etiqueta="Filtrar cursos" />
@@ -152,6 +166,16 @@ function MisCursos() {
                   ))}
                 </div>
               )}
+            </section>
+          )}
+
+          {/* Vista previa para el equipo con Próximamente activo: todos los cursos */}
+          {vistaPreviaEquipo && (
+            <section className="portal-explorar">
+              <div className="portal-explorar-cab">
+                <h2 className="portal-explorar-titulo">Todos los cursos</h2>
+              </div>
+              <CatalogoCursos estilo="moderno" mensajeVacio="Todavía no hay cursos publicados." />
             </section>
           )}
 

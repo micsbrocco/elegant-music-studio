@@ -359,6 +359,13 @@ async function subirArchivoLeccion(req, res) {
 // Solo admin: genera una URL firmada temporal a partir de la ruta interna de un archivo, para
 // poder previsualizarlo desde el editor incluso antes de guardar la clase (todavía no tiene
 // fila propia en ArchivoContenido en ese momento, así que no se puede pedir por id).
+// Admin o instructor: link de video de Bunny con vencimiento para la vista previa
+// del editor (un video recién pegado todavía no pasó por el servidor).
+async function firmarVideoEditor(req, res) {
+  const url = String(req.body?.url || '').slice(0, 500);
+  res.json({ url: firmarUrlVideo(url) });
+}
+
 async function firmarUrlArchivoAdmin(req, res) {
   try {
     const { ruta } = req.body;
@@ -446,5 +453,6 @@ module.exports = {
   reordenarContenidosLote,
   subirArchivoLeccion,
   firmarUrlArchivoAdmin,
+  firmarVideoEditor,
   obtenerUrlArchivo,
 };

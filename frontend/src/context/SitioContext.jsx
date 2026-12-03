@@ -3,8 +3,12 @@ import { obtenerSitioRequest, actualizarSitioRequest } from '../services/sitioSe
 import { useAuth } from './AuthContext';
 
 // Interruptor "Próximamente" (se prende y apaga desde el panel, en Página de inicio).
-// cursosCerrados es true para el público: el admin y los instructores ven todo igual.
-const SitioContext = createContext({ proximamente: false, cursosCerrados: false, cambiarProximamente: async () => {} });
+// cursosCerrados: con Próximamente activo, la parte pública (inicio, catálogo, carrito,
+// registro) muestra "Próximamente" para todos, también para el admin y los instructores.
+// vistaPreviaEquipo: el admin y los instructores pueden ver los cursos desde Mis cursos.
+const SitioContext = createContext({
+  proximamente: false, cursosCerrados: false, vistaPreviaEquipo: false, cambiarProximamente: async () => {},
+});
 
 export function SitioProvider({ children }) {
   const { usuario } = useAuth();
@@ -20,7 +24,12 @@ export function SitioProvider({ children }) {
   }
 
   const esEquipo = usuario?.rol === 'admin' || usuario?.rol === 'profesor';
-  const valor = { proximamente, cursosCerrados: proximamente && !esEquipo, cambiarProximamente };
+  const valor = {
+    proximamente,
+    cursosCerrados: proximamente,
+    vistaPreviaEquipo: proximamente && esEquipo,
+    cambiarProximamente,
+  };
   return <SitioContext.Provider value={valor}>{children}</SitioContext.Provider>;
 }
 

@@ -349,3 +349,95 @@
     transform: none;
   }
 }
+
+/* ---------- Próximamente (catálogo, carrito y registro cerrados) ---------- */
+.proxima-page {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 20px;
+  background:
+    radial-gradient(60% 50% at 20% 15%, rgba(201, 162, 39, 0.10), transparent 70%),
+    radial-gradient(50% 45% at 85% 90%, rgba(201, 162, 39, 0.08), transparent 70%),
+    var(--ui-bg, #f5f6f8);
+  font-family: var(--ui-font);
+}
+.proxima-card {
+  width: min(600px, 100%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 48px 52px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(18, 18, 20, 0.06);
+  box-shadow: 0 30px 70px -30px rgba(18, 18, 20, 0.28), 0 2px 6px rgba(18, 18, 20, 0.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.proxima-logo { height: 64px; width: auto; margin-bottom: 26px; }
+.proxima-ecualizador {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 26px;
+  margin-bottom: 22px;
+}
+.proxima-ecualizador span {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ui-gold, #c9a227);
+  transform-origin: bottom;
+  animation: proxima-barra 1.2s ease-in-out infinite;
+}
+@keyframes proxima-barra {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.proxima-titulo {
+  margin: 0 0 12px;
+  font-family: var(--ui-font);
+  font-size: clamp(34px, 6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #121214;
+}
+.proxima-texto {
+  margin: 0 0 34px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ui-text-2, #5c5f66);
+}
+.proxima-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #121214;
+  color: #fff;
+  font-family: var(--ui-font);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -12px rgba(18, 18, 20, 0.55);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.proxima-boton svg { color: var(--ui-gold, #c9a227); transition: transform 0.18s ease; }
+.proxima-boton:hover { background: #26262b; transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(18, 18, 20, 0.6); }
+.proxima-boton:hover svg { transform: translateX(3px); }
+.proxima-boton:focus-visible { outline: none; box-shadow: var(--ui-focus, 0 0 0 3px rgba(201, 162, 39, 0.45)); }
+@media (max-width: 560px) {
+  .proxima-card { padding: 44px 24px 40px; border-radius: 22px; }
+  .proxima-logo { height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proxima-ecualizador span { animation: none; transform: scaleY(0.7); }
+  .proxima-boton, .proxima-boton svg { transition: none; }
+}

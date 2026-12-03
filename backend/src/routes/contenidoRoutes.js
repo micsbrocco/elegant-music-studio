@@ -10,6 +10,7 @@ const {
   reordenarContenidosLote,
   subirArchivoLeccion,
   firmarUrlArchivoAdmin,
+  firmarVideoEditor,
   obtenerUrlArchivo,
 } = require('../controllers/contenidoController');
 const { verificarToken, verificarAdminOInstructor } = require('../middlewares/authMiddleware');
@@ -19,6 +20,7 @@ const bloqueRoutes = require('./bloqueRoutes');
 router.put('/reordenar-lote', verificarToken, verificarAdminOInstructor, reordenarContenidosLote);
 router.post('/subir-archivo', verificarToken, verificarAdminOInstructor, uploadArchivoLeccion.single('archivo'), subirArchivoLeccion);
 router.post('/firmar-url-admin', verificarToken, verificarAdminOInstructor, firmarUrlArchivoAdmin);
+router.post('/firmar-video', verificarToken, verificarAdminOInstructor, firmarVideoEditor);
 router.get('/archivos/:archivoId/url', verificarToken, obtenerUrlArchivo);
 router.get('/:id', verificarToken, obtenerContenido);
 router.post('/', verificarToken, verificarAdminOInstructor, crearContenido);

@@ -18,7 +18,7 @@ import {
 } from '../../services/moduloService';
 import {
   crearContenidoRequest, editarContenidoRequest, eliminarContenidoRequest, reordenarContenidosLoteRequest,
-  subirArchivoLeccionRequest, firmarUrlArchivoAdminRequest, moverContenidoRequest,
+  subirArchivoLeccionRequest, firmarUrlArchivoAdminRequest, moverContenidoRequest, firmarVideoEditorRequest,
 } from '../../services/contenidoService';
 import {
   crearBloqueRequest, editarBloqueRequest, eliminarBloqueRequest, reordenarBloquesLoteRequest,
@@ -635,9 +635,10 @@ function EditorCursoVivo() {
 
   // ---------- Archivos ----------
   const [subiendoArchivo, setSubiendoArchivo] = useState(false);
+  // El aviso queda fijo arriba de la pantalla (se ve aunque estés más abajo)
+  // hasta que se cierra con la X
   function mostrarError(texto) {
     setError(texto);
-    setTimeout(() => setError(''), 4000);
   }
   async function subirArchivos(e) {
     const archivos = Array.from(e.target.files || []);
@@ -844,7 +845,14 @@ function EditorCursoVivo() {
         </div>
       </header>
 
-      {error && <div className="error-box vivo-error">{error}</div>}
+      {error && (
+        <div className="vivo-aviso-error" role="alert">
+          <span>{error}</span>
+          <button type="button" className="vivo-aviso-error-cerrar" onClick={() => setError('')} aria-label="Cerrar aviso">
+            <IconoX />
+          </button>
+        </div>
+      )}
 
       {vista === 'clases' ? (
         <div className={`vivo-cursada ${esCelular ? `vivo-cursada--celular vivo-cursada--${verClaseCelular ? 'clase' : 'lista'}` : ''}`}>
@@ -1644,7 +1652,7 @@ function ClaseEnVivo({
             <div className="vivo-video">
               {clase.urlVideo && !editandoVideo ? (
                 <>
-                  <iframe src={clase.urlVideo} title={clase.titulo} allowFullScreen />
+                  <VideoVistaPrevia url={clase.urlVideo} titulo={clase.titulo} />
                   <button type="button" className="vivo-video-cambiar" onClick={() => setEditandoVideo(true)}><IconoLapiz /> Cambiar video</button>
                 </>
               ) : (
@@ -1791,6 +1799,25 @@ function ClaseEnVivo({
       )}
     </article>
   );
+}
+
+// Vista previa del video en el editor. Un link de Bunny recién pegado no tiene
+// token (si en Bunny está activada la protección daría 403): se le pide al
+// servidor el link firmado antes de mostrarlo.
+function VideoVistaPrevia({ url, titulo }) {
+  const esBunnySinToken = /mediadelivery\.net\/embed\//i.test(url) && !/[?&]token=/.test(url);
+  const [firmado, setFirmado] = useState(esBunnySinToken ? '' : url);
+  useEffect(() => {
+    if (!esBunnySinToken) { setFirmado(url); return undefined; }
+    let vigente = true;
+    setFirmado('');
+    firmarVideoEditorRequest(url)
+      .then((d) => { if (vigente) setFirmado(d.url || url); })
+      .catch(() => { if (vigente) setFirmado(url); });
+    return () => { vigente = false; };
+  }, [url, esBunnySinToken]);
+  if (!firmado) return <div className="vivo-video-cargando" aria-hidden="true" />;
+  return <iframe src={firmado} title={titulo} allowFullScreen />;
 }
 
 function formularioVacio() {
