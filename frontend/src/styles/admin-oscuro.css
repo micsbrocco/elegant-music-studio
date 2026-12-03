@@ -329,3 +329,23 @@
   --ed-surface: #eaebee;
   --ed-border: rgba(18, 18, 20, 0.1);
 }
+
+/* Aviso de advertencia en modo oscuro */
+.admin-tema-oscuro .admin-aviso-advertencia {
+  background: rgba(232, 163, 23, 0.1);
+  border-color: rgba(240, 195, 109, 0.25);
+  color: #f3d9a4;
+}
+.admin-tema-oscuro .admin-aviso-advertencia strong { color: #ffe3a8; }
+.admin-tema-oscuro .admin-aviso-cerrar { color: #f3d9a4; }
+/* Interruptor Abiertos / Próximamente en modo oscuro */
+.admin-tema-oscuro .landing-interruptor-seg {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.admin-tema-oscuro .landing-interruptor-seg .portal-segmento { color: rgba(255, 255, 255, 0.62); }
+.admin-tema-oscuro .landing-interruptor-seg--abiertos .portal-segmento-indicador { background: #1f9d55; }
+.admin-tema-oscuro .landing-interruptor-seg--proximamente .portal-segmento-indicador { background: #f3c94a; }
+.admin-tema-oscuro .landing-interruptor-seg--abiertos .portal-segmento.activo { color: #fff; }
+.admin-tema-oscuro .landing-interruptor-seg--proximamente .portal-segmento.activo { color: #2a2104; }
+.admin-tema-oscuro .landing-video-manija { color: rgba(255, 255, 255, 0.4); }

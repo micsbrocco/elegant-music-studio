@@ -112,4 +112,23 @@ async function subirFotoLanding(req, res) {
   }
 }
 
-module.exports = { obtenerLanding, actualizarLanding, subirFotoLanding, CONTENIDO_POR_DEFECTO };
+// Solo admin: busca el título de un video de YouTube para completar el editor.
+// Usa oEmbed, el servicio público de YouTube que no necesita clave.
+async function tituloYoutube(req, res) {
+  const id = String(req.query.id || '');
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+    return res.status(400).json({ error: 'Link de YouTube inválido' });
+  }
+  try {
+    const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`;
+    const respuesta = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!respuesta.ok) return res.status(404).json({ error: 'No se encontró el video' });
+    const datos = await respuesta.json();
+    res.json({ titulo: datos.title || '' });
+  } catch (error) {
+    console.error('No se pudo consultar YouTube:', error.message);
+    res.status(502).json({ error: 'No se pudo consultar YouTube' });
+  }
+}
+
+module.exports = { obtenerLanding, actualizarLanding, subirFotoLanding, tituloYoutube, CONTENIDO_POR_DEFECTO };

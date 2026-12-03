@@ -1037,3 +1037,85 @@ textarea.admin-input {
 .landing-interruptor-confirmar--abiertos { background: #1f9d55; color: #fff; }
 .landing-interruptor-confirmar--proximamente { background: #f3c94a; color: #2a2104; }
 .landing-interruptor-confirmar:hover { filter: brightness(1.08); }
+
+/* Videos que se reordenan arrastrando */
+.landing-seccion-ayuda {
+  margin: -6px 0 14px;
+  font-size: 13px;
+  color: var(--ui-text-2);
+}
+.landing-video { padding-left: 8px; }
+.landing-video-manija {
+  flex-shrink: 0;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 44px;
+  margin-right: -6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--ui-text-3, rgba(0, 0, 0, 0.35));
+  cursor: grab;
+  touch-action: none;
+}
+.landing-video-manija:hover { background: var(--ui-fill-hover); color: var(--ui-text-2); }
+.landing-video-manija:active { cursor: grabbing; }
+.landing-video--arrastrando {
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  opacity: 0.96;
+}
+.landing-video-acciones {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.landing-video-acciones .landing-borrar { position: static; }
+.landing-video-destacar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--ui-text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.landing-video-destacar:hover { background: var(--ui-fill-hover); color: var(--ui-text); }
+@media (max-width: 640px) {
+  .landing-video-destacar { padding: 0 8px; font-size: 0; gap: 0; }
+}
+
+/* Recuadro dorado del primer lugar (video destacado de la home) */
+.landing-video-lugar-destacado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.landing-video-lugar-etiqueta {
+  padding: 2px 10px;
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-gold);
+  color: var(--ui-ink);
+  font-size: 11px;
+  font-weight: var(--ui-fw-bold);
+}
+.landing-video-lugar-marco {
+  align-self: stretch;
+  padding: 6px;
+  border: 1.5px solid var(--ui-gold);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ui-gold) 12%, transparent);
+}

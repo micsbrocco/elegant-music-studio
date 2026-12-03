@@ -28,4 +28,19 @@ async function borrarCursoDefinitivo(idCurso) {
   ]);
 }
 
-module.exports = { borrarCursoDefinitivo };
+// Los avisos no tienen relación con el curso: se reconocen por el enlace
+// (/admin/cursos/12/editar, /cursos/12/aprender) o por el título en el mensaje
+// ("Nombre · Título", "Nombre · Título · Clase", 'Nombre compró "Título"').
+function whereAvisosDelCurso(idCurso, titulo) {
+  const OR = [{ enlace: { contains: `/cursos/${idCurso}/` } }];
+  if (titulo) {
+    OR.push(
+      { mensaje: { endsWith: ` · ${titulo}` } },
+      { mensaje: { contains: ` · ${titulo} · ` } },
+      { mensaje: { contains: `"${titulo}"` } },
+    );
+  }
+  return { OR };
+}
+
+module.exports = { borrarCursoDefinitivo, whereAvisosDelCurso };

@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { obtenerLandingRequest, actualizarLandingRequest, subirFotoLandingRequest } from '../../services/landingService';
+import { obtenerLandingRequest, actualizarLandingRequest, subirFotoLandingRequest, obtenerTituloYoutubeRequest } from '../../services/landingService';
 import { SkeletonEditorLanding } from '../../components/Skeleton';
 import FiltroSegmentado from '../../components/FiltroSegmentado';
 import { useSitio } from '../../context/SitioContext';
 import { DndContext, DragOverlay, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { SortableContext, useSortable, sortableKeyboardCoordinates, arrayMove } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, sortableKeyboardCoordinates, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 function IconoX() {
   return (
@@ -87,6 +88,43 @@ function ChipEtiqueta({ id, etiqueta, numero, onCambiar, onQuitar }) {
         <IconoX />
       </button>
     </span>
+  );
+}
+
+// Tarjeta de un video que se puede arrastrar desde la manija para cambiarla de lugar
+function VideoOrdenable({ id, numero, children }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+  return (
+    <div
+      ref={setNodeRef}
+      className={`landing-video ${isDragging ? 'landing-video--arrastrando' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        className="landing-video-manija"
+        {...attributes}
+        {...listeners}
+        aria-label={`Mover video ${numero}`}
+        title="Arrastrá para cambiar el orden"
+      >
+        <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true">
+          <circle cx="2.5" cy="2.5" r="1.5" /><circle cx="7.5" cy="2.5" r="1.5" />
+          <circle cx="2.5" cy="8" r="1.5" /><circle cx="7.5" cy="8" r="1.5" />
+          <circle cx="2.5" cy="13.5" r="1.5" /><circle cx="7.5" cy="13.5" r="1.5" />
+        </svg>
+      </button>
+      {children}
+    </div>
+  );
+}
+
+function IconoEstrella() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+    </svg>
   );
 }
 
@@ -177,7 +215,7 @@ function extraerIdYoutube(valor) {
   if (!valor) return '';
   const texto = valor.trim();
   const patrones = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/,
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/,
   ];
   for (const patron of patrones) {
     const match = texto.match(patron);
@@ -360,17 +398,71 @@ function AdminLandingEditor() {
     });
   }
 
+  // Al pegar un link, el título se completa solo con el del video de YouTube.
+  // Solo si el campo está vacío o tiene un título que se completó solo antes
+  // (lo que haya escrito la persona no se pisa).
+  const titulosAutomaticos = useRef(new Set());
+  async function cambiarLinkProduccion(i, valor) {
+    const id = extraerIdYoutube(valor);
+    const anterior = contenido.producciones[i].id;
+    actualizarProduccion(i, 'id', id);
+    if (id === anterior || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+    try {
+      const titulo = await obtenerTituloYoutubeRequest(id);
+      if (!titulo) return;
+      titulosAutomaticos.current.add(titulo);
+      setContenido((prev) => ({
+        ...prev,
+        producciones: prev.producciones.map((p) => {
+          const reemplazable = !p.titulo.trim() || titulosAutomaticos.current.has(p.titulo);
+          return p.id === id && reemplazable ? { ...p, titulo } : p;
+        }),
+      }));
+    } catch {
+      // Si YouTube no responde, el título queda para completarlo a mano
+    }
+  }
+
   // La landing tiene lugar para 1 video destacado (el primero, fijo) más
   // hasta 3 videos secundarios en la grilla de abajo: 4 en total.
+  // Claves fijas para cada tarjeta de video (el link puede estar vacío o repetido)
+  const contadorClaves = useRef(0);
+  const nuevaClave = () => `video-${contadorClaves.current++}`;
+  const [clavesVideos, setClavesVideos] = useState([]);
+  const cantidadVideos = contenido ? contenido.producciones.length : 0;
+  useEffect(() => {
+    if (clavesVideos.length !== cantidadVideos) {
+      setClavesVideos(Array.from({ length: cantidadVideos }, nuevaClave));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cantidadVideos]);
+
   function agregarProduccion() {
+    setClavesVideos((prev) => [...prev, nuevaClave()]);
     setContenido((prev) => ({
       ...prev,
       producciones: [...prev.producciones, { id: '', titulo: '', descripcion: '' }],
     }));
   }
 
+  // Cambiar el orden de los videos: el primero es el destacado de la home
+  function moverProduccion(desde, hasta) {
+    if (desde === hasta) return;
+    setClavesVideos((prev) => arrayMove(prev, desde, hasta));
+    setContenido((prev) => ({ ...prev, producciones: arrayMove(prev.producciones, desde, hasta) }));
+  }
+  const sensoresVideos = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  function soltarVideo({ active, over }) {
+    if (!over || active.id === over.id) return;
+    moverProduccion(clavesVideos.indexOf(active.id), clavesVideos.indexOf(over.id));
+  }
+
   function eliminarProduccion(i) {
     if (i === 0) return; // el video destacado no se puede quitar
+    setClavesVideos((prev) => prev.filter((_, idx) => idx !== i));
     setContenido((prev) => ({
       ...prev,
       producciones: prev.producciones.filter((_, idx) => idx !== i),
@@ -592,23 +684,26 @@ function AdminLandingEditor() {
               </button>
             )}
           </div>
+          <p className="landing-seccion-ayuda">Arrastrá para cambiar el orden.</p>
+          <DndContext sensors={sensoresVideos} collisionDetection={closestCenter} onDragEnd={soltarVideo}>
+          <SortableContext items={clavesVideos} strategy={verticalListSortingStrategy}>
           <div className="landing-videos">
-            {contenido.producciones.map((produccion, i) => (
-              <div key={i} className="landing-video">
+            {clavesVideos.length === contenido.producciones.length && contenido.producciones.map((produccion, i) => {
+              const tarjeta = (
+              <VideoOrdenable key={clavesVideos[i]} id={clavesVideos[i]} numero={i + 1}>
                 <div className="landing-video-miniatura">
                   {produccion.id ? (
                     <img src={`https://img.youtube.com/vi/${produccion.id}/mqdefault.jpg`} alt="" />
                   ) : (
                     <span className="landing-foto-vacia"><IconoImagen /></span>
                   )}
-                  {i === 0 && <span className="landing-video-destacado">Destacado</span>}
                 </div>
                 <div className="landing-video-campos">
                   <Campo etiqueta="Link de YouTube">
                     <input
                       type="text"
                       value={produccion.id}
-                      onChange={(e) => actualizarProduccion(i, 'id', extraerIdYoutube(e.target.value))}
+                      onChange={(e) => cambiarLinkProduccion(i, e.target.value)}
                       className="admin-input"
                       placeholder="https://youtube.com/..."
                     />
@@ -621,13 +716,30 @@ function AdminLandingEditor() {
                   </Campo>
                 </div>
                 {i > 0 && (
-                  <button type="button" className="landing-borrar" onClick={() => eliminarProduccion(i)} aria-label={`Eliminar video ${i + 1}`} title="Eliminar">
-                    <IconoBasura />
-                  </button>
+                  <div className="landing-video-acciones">
+                    <button type="button" className="landing-video-destacar" onClick={() => moverProduccion(i, 0)} title="Poner como destacado">
+                      <IconoEstrella />
+                      Destacar
+                    </button>
+                    <button type="button" className="landing-borrar" onClick={() => eliminarProduccion(i)} aria-label={`Eliminar video ${i + 1}`} title="Eliminar">
+                      <IconoBasura />
+                    </button>
+                  </div>
                 )}
-              </div>
-            ))}
+              </VideoOrdenable>
+              );
+              // El primer lugar tiene un recuadro dorado fijo: el video que se suelte ahí queda destacado
+              if (i > 0) return tarjeta;
+              return (
+                <div key="lugar-destacado" className="landing-video-lugar-destacado">
+                  <span className="landing-video-lugar-etiqueta">Destacado</span>
+                  <div className="landing-video-lugar-marco">{tarjeta}</div>
+                </div>
+              );
+            })}
           </div>
+          </SortableContext>
+          </DndContext>
         </section>
       )}
 

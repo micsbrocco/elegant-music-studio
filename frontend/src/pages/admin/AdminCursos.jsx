@@ -81,6 +81,14 @@ function AdminCursos() {
   const [error, setError] = useState('');
   const [cambiandoEstadoId, setCambiandoEstadoId] = useState(null);
   const [orden, setOrden] = useState(null);
+  // El aviso de "Archivados" se puede cerrar y queda cerrado en este navegador
+  const [avisoArchivadosCerrado, setAvisoArchivadosCerrado] = useState(() => {
+    try { return localStorage.getItem('aviso-archivados-cerrado') === '1'; } catch { return false; }
+  });
+  const cerrarAvisoArchivados = () => {
+    setAvisoArchivadosCerrado(true);
+    try { localStorage.setItem('aviso-archivados-cerrado', '1'); } catch { /* sin almacenamiento */ }
+  };
 
   useEffect(() => {
     cargarCursos();
@@ -186,11 +194,19 @@ function AdminCursos() {
           />
         </div>
       )}
-      {pestana === 'archivado' && (
-        <p className="admin-card-nota">
-          Los cursos archivados no aparecen en el catálogo ni en las listas. Quienes los compraron siguen teniendo acceso.
-          Si un curso archivado no tiene ventas, se borra definitivamente a los 60 días.
-        </p>
+      {pestana === 'archivado' && !avisoArchivadosCerrado && (
+        <div className="admin-aviso-advertencia" role="note">
+          <p>
+            <strong>¿Qué significa archivar un curso?</strong> Deja de mostrarse en el catálogo y en las listas,
+            pero los alumnos que lo compraron pueden seguir cursándolo. Si no tuvo ventas, se elimina
+            definitivamente a los 60 días; hasta entonces podés restaurarlo.
+          </p>
+          <button type="button" className="admin-aviso-cerrar" onClick={cerrarAvisoArchivados} aria-label="Cerrar aviso">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       )}
       {esInstructor && (
         <p className="admin-card-nota">

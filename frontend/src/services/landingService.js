@@ -19,3 +19,9 @@ export async function subirFotoLandingRequest(archivo) {
   const response = await api.post('/landing/foto', formData);
   return response.data;
 }
+
+// Título del video de YouTube (para completar el campo automáticamente)
+export async function obtenerTituloYoutubeRequest(id) {
+  const response = await api.get('/landing/titulo-youtube', { params: { id } });
+  return response.data.titulo;
+}

@@ -37,7 +37,7 @@ function CatalogoCursos({
   const [cursosPropios, setCursosPropios] = useState(new Set());
   const [propiosCargados, setPropiosCargados] = useState(false);
   const [busqueda, setBusqueda] = useState('');
-  const [categoria, setCategoria] = useState('todas');
+  const [categoria, setCategoria] = useState(null);
 
   useEffect(() => {
     cargarCursos();
@@ -130,7 +130,7 @@ function CatalogoCursos({
   const texto = busqueda.trim().toLowerCase();
   const filtrados = cursos
     .filter((c) => !ocultarPropios || !cursosPropios.has(c.id))
-    .filter((c) => categoria === 'todas' || c.categoria === categoria)
+    .filter((c) => !categoria || c.categoria === categoria)
     .filter((c) => !texto
       || c.titulo.toLowerCase().includes(texto)
       || (c.descripcion || '').toLowerCase().includes(texto)
@@ -154,7 +154,7 @@ function CatalogoCursos({
 
         {visibles.length === 0 ? (
           <p className="cat-vacio">
-            {cursos.length > 0 && (texto || categoria !== 'todas')
+            {cursos.length > 0 && (texto || categoria)
               ? 'No encontramos cursos con esa búsqueda.'
               : mensajeVacio}
           </p>
@@ -268,15 +268,15 @@ function FiltrosCatalogo({ categorias, categoria, onCategoria, busqueda, onBusqu
       </label>
       {categorias.length > 1 && (
         <div className="cat-chips" role="group" aria-label="Filtrar por categoría">
-          {['todas', ...categorias].map((cat) => (
+          {categorias.map((cat) => (
             <button
               key={cat}
               type="button"
               className={`cat-chip ${categoria === cat ? 'activo' : ''}`}
-              onClick={() => onCategoria(cat)}
+              onClick={() => onCategoria(categoria === cat ? null : cat)}
               aria-pressed={categoria === cat}
             >
-              {cat === 'todas' ? 'Todas' : cat}
+              {cat}
             </button>
           ))}
         </div>

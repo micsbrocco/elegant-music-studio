@@ -6,6 +6,7 @@ import { verCarritoRequest, quitarDelCarritoRequest } from '../services/carritoS
 import { obtenerCarritoInvitado, quitarDelCarritoInvitado, alCambiarCarritoInvitado } from '../services/carritoInvitado';
 import { obtenerCursoRequest } from '../services/cursoService';
 import logoElegant from '../assets/logo-elegant.png';
+import { formatearPrecio } from '../utils/formato';
 
 
 function IconoCarrito() {
@@ -302,7 +303,7 @@ function Navbar() {
                         {item.curso.titulo}
                       </p>
                       <p style={{ fontSize: 12, color: 'var(--color-muted)', margin: 0 }}>
-                        ${item.curso.precio}
+                        {formatearPrecio(item.curso.precio)}
                       </p>
                     </div>
                     <button
@@ -320,7 +321,7 @@ function Navbar() {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--color-warm-gray)', paddingTop: 12, marginBottom: 14 }}>
                 <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>Total</span>
-                <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-ink)' }}>${totalCarrito}</span>
+                <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-ink)' }}>{formatearPrecio(totalCarrito)}</span>
               </div>
 
               <Link

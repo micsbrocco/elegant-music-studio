@@ -646,3 +646,60 @@
   text-align: center;
   text-decoration: none;
 }
+
+/* ---------- Tipografía de las pantallas de cuenta ----------
+   Manrope (la misma del panel) y tamaños más grandes, para que iniciar sesión,
+   crear cuenta y recuperar la clave sean fáciles de leer, también en el celular.
+   Los campos usan 16px: con menos, el iPhone hace zoom al tocarlos. */
+.auth-card,
+.auth-card .label,
+.auth-card .input,
+.auth-card .btn,
+.auth-card .error-box,
+.auth-card .auth-google-btn,
+.auth-card .auth-divider span,
+.auth-card .auth-redirect-nota {
+  font-family: var(--ui-font);
+}
+.auth-card .auth-titulo {
+  font-family: var(--ui-font);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.auth-card .auth-titulo em {
+  font-style: normal;
+  color: inherit;
+}
+.auth-card .auth-subtitulo { font-size: 15px; }
+.auth-card .auth-tab {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.auth-card .label {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.auth-card .input { font-size: 16px; }
+.auth-card .error-box { font-size: 14px; }
+.auth-card .auth-link-sm { font-size: 13px; }
+.auth-card .auth-checkbox { font-size: 14px; }
+.auth-card .auth-checkbox input { width: 17px; height: 17px; }
+.auth-card .auth-submit {
+  font-size: 16px;
+  font-weight: 700;
+}
+.auth-card .auth-divider span {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.auth-card .auth-google-btn { font-size: 15px; }
+.auth-card .auth-footer-text { font-size: 14px; }
+.auth-card .auth-redirect-nota {
+  font-size: 13px;
+  letter-spacing: 0;
+}
