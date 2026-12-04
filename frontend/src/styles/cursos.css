@@ -258,17 +258,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 12px;
   margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid var(--ui-line);
 }
+/* Precio arriba y precio anterior debajo: así el pie mide lo mismo con o sin
+   descuento y los botones nunca bajan a otra fila. */
 .cat-card-precios {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 40px;
   white-space: nowrap;
+  line-height: 1.15;
 }
 .cat-card-precio {
   font-size: 20px;
