@@ -67,7 +67,8 @@ function Home() {
   const ETIQUETAS_HERO = contenido.heroEtiquetas || CONTENIDO_POR_DEFECTO.heroEtiquetas;
   const PRODUCCIONES = contenido.producciones;
   const PRODUCTOR_PRINCIPAL = contenido.productorPrincipal;
-  const EQUIPO = contenido.equipo;
+  // Solo los integrantes con nombre (uno a medio cargar no se muestra)
+  const EQUIPO = (contenido.equipo || []).filter((p) => p?.nombre?.trim());
   // Video que se reproduce en el reproductor grande: arranca en el primero (el
   // último subido) y cambia al tocar cualquiera de los de la grilla.
   const [videoActivo, setVideoActivo] = useState(0);
@@ -380,7 +381,7 @@ function Home() {
 
           {/* Resto del equipo, si hay: tarjetas sencillas con foto chica redonda */}
           {EQUIPO.length > 0 && (
-            <div className="equipo-grid">
+            <div className={`equipo-grid equipo-grid--${Math.min(EQUIPO.length, 3)}`}>
               {EQUIPO.map((persona, i) => (
                 <Revelar key={i} retraso={(i % 3) * 100} className="equipo-card">
                   <div className="equipo-card-foto">

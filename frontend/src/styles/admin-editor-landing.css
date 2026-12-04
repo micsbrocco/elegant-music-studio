@@ -1119,3 +1119,114 @@ textarea.admin-input {
   border-radius: 20px;
   background: color-mix(in srgb, var(--ui-gold) 12%, transparent);
 }
+
+/* ---- Integrantes: modo vista (se editan con el lápiz) ---- */
+.landing-persona--vista {
+  align-items: center;
+}
+.landing-persona-avatar {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ui-fill-hover);
+  color: var(--ui-text-2);
+  font-size: 24px;
+  font-weight: var(--ui-fw-bold);
+}
+.landing-persona-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.landing-persona-resumen {
+  flex: 1;
+  min-width: 0;
+  padding-right: 80px;
+}
+.landing-persona-nombre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--ui-fw-bold);
+  color: var(--ui-ink);
+}
+.landing-persona-rol {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-text-2);
+}
+.landing-persona-bio {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ui-text-2);
+}
+.landing-persona-botones {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+}
+.landing-persona-botones .landing-borrar {
+  position: static;
+}
+.landing-editar {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--ui-text-2);
+  cursor: pointer;
+}
+.landing-editar:hover {
+  background: var(--ui-fill-hover);
+  color: var(--ui-ink);
+}
+
+/* ---- Integrantes: modo edición, con Confirmar abajo ---- */
+.landing-persona--editando .landing-persona-campos {
+  padding-right: 0;
+}
+.landing-persona-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+.landing-boton-cancelar {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--ui-r-pill);
+  background: #fff;
+  color: var(--ui-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.landing-boton-cancelar:hover {
+  background: var(--ui-fill-hover);
+}
+.landing-persona-pie .admin-boton-primario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .landing-persona--vista {
+    align-items: flex-start;
+  }
+  .landing-persona--vista .landing-persona-resumen {
+    padding-right: 0;
+  }
+}

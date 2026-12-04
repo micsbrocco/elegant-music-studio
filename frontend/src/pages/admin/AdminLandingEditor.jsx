@@ -51,6 +51,13 @@ function IconoLink() {
     </svg>
   );
 }
+function IconoLapiz() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
+    </svg>
+  );
+}
 function IconoCheck() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -481,11 +488,59 @@ function AdminLandingEditor() {
     });
   }
 
+  // Cada integrante se ve como tarjeta y se edita con el lápiz. Lo escrito queda
+  // en un borrador y se aplica al tocar "Confirmar" (después se publica con
+  // "Guardar cambios", como el resto de la página).
+  const [edicionEquipo, setEdicionEquipo] = useState(null); // { i, borrador, nuevo }
+
+  function confirmarIntegrante() {
+    if (!edicionEquipo) return;
+    const { i, borrador } = edicionEquipo;
+    const limpio = {
+      nombre: (borrador.nombre || '').trim(),
+      rol: (borrador.rol || '').trim(),
+      bio: (borrador.bio || '').trim(),
+      foto: borrador.foto || '',
+    };
+    setContenido((prev) => ({
+      ...prev,
+      equipo: prev.equipo.map((p, idx) => (idx === i ? limpio : p)),
+    }));
+    setEdicionEquipo(null);
+  }
+
+  function cancelarIntegrante() {
+    if (!edicionEquipo) return;
+    // Si era uno recién agregado, se descarta entero
+    if (edicionEquipo.nuevo) {
+      const { i } = edicionEquipo;
+      setContenido((prev) => ({ ...prev, equipo: prev.equipo.filter((_, idx) => idx !== i) }));
+    }
+    setEdicionEquipo(null);
+  }
+
+  function editarIntegrante(i) {
+    // Si había otro abierto, se aplica antes de pasar a este
+    if (edicionEquipo && edicionEquipo.borrador.nombre?.trim()) confirmarIntegrante();
+    else cancelarIntegrante();
+    setEdicionEquipo({ i, borrador: { ...contenido.equipo[i] }, nuevo: false });
+  }
+
+  function cambiarBorradorIntegrante(campo, valor) {
+    setEdicionEquipo((prev) => (prev ? { ...prev, borrador: { ...prev.borrador, [campo]: valor } } : prev));
+  }
+
   function agregarIntegrante() {
+    if (edicionEquipo && edicionEquipo.borrador.nombre?.trim()) confirmarIntegrante();
+    else if (edicionEquipo) cancelarIntegrante();
+    const quedan = edicionEquipo?.nuevo && !edicionEquipo.borrador.nombre?.trim()
+      ? contenido.equipo.length - 1
+      : contenido.equipo.length;
     setContenido((prev) => ({
       ...prev,
       equipo: [...prev.equipo, { nombre: '', rol: '', bio: '', foto: '' }],
     }));
+    setEdicionEquipo({ i: quedan, borrador: { nombre: '', rol: '', bio: '', foto: '' }, nuevo: true });
   }
 
   function eliminarIntegrante(i) {
@@ -493,6 +548,11 @@ function AdminLandingEditor() {
       ...prev,
       equipo: prev.equipo.filter((_, idx) => idx !== i),
     }));
+    setEdicionEquipo((prev) => {
+      if (!prev) return prev;
+      if (prev.i === i) return null;
+      return prev.i > i ? { ...prev, i: prev.i - 1 } : prev;
+    });
   }
 
   // ---------- Guardado ----------
@@ -510,6 +570,10 @@ function AdminLandingEditor() {
 
   async function guardar() {
     if (!hayCambios || guardando) return;
+    if (edicionEquipo) {
+      setErrorGuardado('Confirmá o cancelá el integrante que estás editando.');
+      return;
+    }
     setGuardando(true);
     setErrorGuardado('');
     try {
@@ -526,6 +590,7 @@ function AdminLandingEditor() {
 
   function descartar() {
     if (guardadoJson) setContenido(JSON.parse(guardadoJson));
+    setEdicionEquipo(null);
     setErrorGuardado('');
   }
 
@@ -781,33 +846,65 @@ function AdminLandingEditor() {
             </button>
           </div>
           <div className="landing-equipo">
-            {contenido.equipo.map((persona, i) => (
-              <div key={i} className="landing-persona">
-                <MosaicoFoto
-                  redonda
-                  valor={persona.foto}
-                  subiendo={subiendoClave === `equipo-${i}`}
-                  onSubir={(e) => subirFoto(`equipo-${i}`, e, (url) => actualizarEquipo(i, 'foto', url))}
-                  onCambiar={(v) => actualizarEquipo(i, 'foto', v)}
-                />
-                <div className="landing-persona-campos">
-                  <div className="landing-dos-col">
-                    <Campo etiqueta="Nombre">
-                      <input type="text" value={persona.nombre} onChange={(e) => actualizarEquipo(i, 'nombre', e.target.value)} className="admin-input" />
-                    </Campo>
-                    <Campo etiqueta="Rol">
-                      <input type="text" value={persona.rol} onChange={(e) => actualizarEquipo(i, 'rol', e.target.value)} className="admin-input" />
-                    </Campo>
+            {contenido.equipo.map((persona, i) => {
+              const editando = edicionEquipo?.i === i;
+              if (!editando) {
+                return (
+                  <div key={i} className="landing-persona landing-persona--vista">
+                    <div className="landing-persona-avatar">
+                      {persona.foto ? <img src={persona.foto} alt="" /> : <span>{persona.nombre?.[0] || '?'}</span>}
+                    </div>
+                    <div className="landing-persona-resumen">
+                      <p className="landing-persona-nombre">{persona.nombre || 'Sin nombre'}</p>
+                      {persona.rol && <p className="landing-persona-rol">{persona.rol}</p>}
+                      {persona.bio && <p className="landing-persona-bio">{persona.bio}</p>}
+                    </div>
+                    <div className="landing-persona-botones">
+                      <button type="button" className="landing-editar" onClick={() => editarIntegrante(i)} aria-label={`Editar a ${persona.nombre || 'este integrante'}`} title="Editar">
+                        <IconoLapiz />
+                      </button>
+                      <button type="button" className="landing-borrar" onClick={() => eliminarIntegrante(i)} aria-label={`Eliminar a ${persona.nombre || 'este integrante'}`} title="Eliminar">
+                        <IconoBasura />
+                      </button>
+                    </div>
                   </div>
-                  <Campo etiqueta="Bio">
-                    <textarea value={persona.bio} onChange={(e) => actualizarEquipo(i, 'bio', e.target.value)} className="admin-input" rows={2} />
-                  </Campo>
+                );
+              }
+              const b = edicionEquipo.borrador;
+              return (
+                <div key={i} className="landing-persona landing-persona--editando">
+                  <MosaicoFoto
+                    redonda
+                    valor={b.foto}
+                    subiendo={subiendoClave === `equipo-${i}`}
+                    onSubir={(e) => subirFoto(`equipo-${i}`, e, (url) => cambiarBorradorIntegrante('foto', url))}
+                    onCambiar={(v) => cambiarBorradorIntegrante('foto', v)}
+                  />
+                  <div className="landing-persona-campos">
+                    <div className="landing-dos-col">
+                      <Campo etiqueta="Nombre">
+                        <input type="text" value={b.nombre} onChange={(e) => cambiarBorradorIntegrante('nombre', e.target.value)} className="admin-input" autoFocus={edicionEquipo.nuevo} />
+                      </Campo>
+                      <Campo etiqueta="Rol">
+                        <input type="text" value={b.rol} onChange={(e) => cambiarBorradorIntegrante('rol', e.target.value)} className="admin-input" />
+                      </Campo>
+                    </div>
+                    <Campo etiqueta="Bio">
+                      <textarea value={b.bio} onChange={(e) => cambiarBorradorIntegrante('bio', e.target.value)} className="admin-input" rows={2} />
+                    </Campo>
+                    <div className="landing-persona-pie">
+                      <button type="button" className="landing-boton-cancelar" onClick={cancelarIntegrante}>
+                        Cancelar
+                      </button>
+                      <button type="button" className="admin-boton-primario landing-boton" onClick={confirmarIntegrante} disabled={!b.nombre?.trim() || subiendoClave === `equipo-${i}`}>
+                        <IconoCheck />
+                        Confirmar
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <button type="button" className="landing-borrar" onClick={() => eliminarIntegrante(i)} aria-label={`Eliminar a ${persona.nombre || 'este integrante'}`} title="Eliminar">
-                  <IconoBasura />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

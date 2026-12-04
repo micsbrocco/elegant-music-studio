@@ -999,10 +999,64 @@
 /* ---------- Nuestro equipo ----------
  * Tarjetas sencillas: foto chica y redonda a la izquierda, nombre, rol y bio. */
 .equipo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
   margin-top: 16px;
+}
+/* Se acomodan según cuántos haya: hasta 3 por fila y la última fila centrada */
+.equipo-grid > .equipo-card {
+  flex: 1 1 300px;
+  max-width: calc((100% - 32px) / 3);
+}
+.equipo-grid--2 > .equipo-card {
+  max-width: calc((100% - 16px) / 2);
+}
+/* Uno solo: tarjeta centrada, más ancha y con la foto más grande */
+.equipo-grid--1 > .equipo-card {
+  flex-basis: 100%;
+  max-width: 760px;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 32px;
+}
+.equipo-grid--1 .equipo-card-foto {
+  width: 96px;
+  height: 96px;
+}
+.equipo-grid--1 .equipo-card-nombre {
+  font-size: 24px;
+}
+.equipo-grid--1 .equipo-card-rol {
+  font-size: 14px;
+}
+.equipo-grid--1 .equipo-card-bio {
+  font-size: 15px;
+  -webkit-line-clamp: 4;
+}
+@media (max-width: 960px) {
+  .equipo-grid > .equipo-card {
+    max-width: calc((100% - 16px) / 2);
+  }
+  .equipo-grid--1 > .equipo-card {
+    max-width: 760px;
+  }
+}
+@media (max-width: 640px) {
+  .equipo-grid > .equipo-card,
+  .equipo-grid--1 > .equipo-card {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .equipo-grid--1 > .equipo-card {
+    padding: 20px;
+    gap: 16px;
+  }
+  .equipo-grid--1 .equipo-card-foto {
+    width: 72px;
+    height: 72px;
+  }
 }
 .equipo-card {
   display: flex;
