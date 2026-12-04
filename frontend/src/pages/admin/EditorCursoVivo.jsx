@@ -1678,6 +1678,13 @@ function ClaseEnVivo({
   const panelBloques = (
     <>
           <section className="vivo-bloques">
+            {bloques.length < MAX_BLOQUES && (
+              <div className="vivo-agregar-bloque">
+                <span>Agregar:</span>
+                <button type="button" className="vivo-chip" onClick={() => onAgregarBloque('texto')}><IconoTexto /> Texto</button>
+                <button type="button" className="vivo-chip" onClick={() => onAgregarBloque('quiz')}><IconoMas /> Quiz</button>
+              </div>
+            )}
             {bloques.length === 0 && (
               <div className="vivo-vacio vivo-vacio--chico">
                 <p className="vivo-vacio-titulo">Esta clase todavía no tiene contenido</p>
@@ -1698,7 +1705,7 @@ function ClaseEnVivo({
                   <TextoRicoEditable
                     valor={b.contenidoTexto || ''}
                     onCambiar={(html) => onCambiarTextoBloque(b, html)}
-                    placeholder="Bloque vacío. Tocá Editar para escribir el contenido."
+                    placeholder="Bloque de texto. Tocá Editar para escribir el contenido."
                   />
                 ) : (
                   <QuizEnVivo
@@ -1710,13 +1717,6 @@ function ClaseEnVivo({
                 )}
               </div>
             ))}
-            {bloques.length < MAX_BLOQUES && (
-              <div className="vivo-agregar-bloque">
-                <span>Agregar:</span>
-                <button type="button" className="vivo-chip" onClick={() => onAgregarBloque('texto')}><IconoTexto /> Texto</button>
-                <button type="button" className="vivo-chip" onClick={() => onAgregarBloque('quiz')}><IconoMas /> Quiz</button>
-              </div>
-            )}
           </section>
     </>
   );
