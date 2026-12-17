@@ -65,7 +65,7 @@ function Navbar() {
   // Si hay una ventana abierta (Mi cuenta, Mis compras, login), se mira la página de fondo.
   const fondo = (location.state && location.state.backgroundLocation) || location;
   const modoAprendizaje = /^\/cursos\/[^/]+\/aprender/.test(fondo.pathname);
-  // En Mis cursos la navbar también va reducida (Inicio, Mis cursos y menú de usuario),
+  // En Mis cursos la navbar también va reducida (Inicio, Mis cursos, Panel Admin y menú de usuario),
   // pero se mantiene el carrito porque desde "Explorar cursos" se pueden agregar cursos.
   // /perfil y /mis-compras abiertos directo por URL muestran Mis cursos de fondo.
   const enMisCursos = ['/mis-cursos', '/perfil', '/mis-compras'].includes(fondo.pathname);
@@ -361,10 +361,10 @@ function Navbar() {
               <NavLink to="/mis-cursos" style={navLinkStyle}>Mis cursos</NavLink>
             )}
 
-            {!navReducida && usuario?.rol === 'admin' && (
+            {!modoAprendizaje && usuario?.rol === 'admin' && (
               <NavLink to="/admin" style={navLinkStyle}>Panel Admin</NavLink>
             )}
-            {!navReducida && usuario?.rol === 'profesor' && (
+            {!modoAprendizaje && usuario?.rol === 'profesor' && (
               <NavLink to="/panel-instructor" style={navLinkStyle}>Editar cursos</NavLink>
             )}
 
@@ -399,8 +399,8 @@ function Navbar() {
             <nav className="menu-movil-lista" aria-label="Tu cuenta">
               <FilaMenu to="/mis-cursos" onClick={cerrarMenus}>Mis cursos</FilaMenu>
               <FilaMenu to="/perfil" state={{ backgroundLocation: fondo }} onClick={cerrarMenus}>Mi cuenta</FilaMenu>
-              {!navReducida && usuario.rol === 'admin' && <FilaMenu to="/admin" onClick={cerrarMenus}>Panel de administrador</FilaMenu>}
-              {!navReducida && usuario.rol === 'profesor' && <FilaMenu to="/panel-instructor" onClick={cerrarMenus}>Editar cursos</FilaMenu>}
+              {!modoAprendizaje && usuario.rol === 'admin' && <FilaMenu to="/admin" onClick={cerrarMenus}>Panel de administrador</FilaMenu>}
+              {!modoAprendizaje && usuario.rol === 'profesor' && <FilaMenu to="/panel-instructor" onClick={cerrarMenus}>Editar cursos</FilaMenu>}
             </nav>
             <button type="button" onClick={handleLogout} className="menu-movil-salir">Cerrar sesión</button>
           </>

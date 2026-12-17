@@ -209,7 +209,7 @@ const TEXTO_GUARDADO = {
  * ============================================================ */
 function Editable({
   valor, onGuardar, onVaciar, placeholder, etiqueta, multilinea = false, tipo = 'text', formato, className = '',
-  maxLength, obligatorio = false, autoEditar = false, lista,
+  maxLength, obligatorio = false, autoEditar = false, lista, clic = false,
 }) {
   const [editando, setEditando] = useState(autoEditar);
   const [borrador, setBorrador] = useState(valor ?? '');
@@ -274,6 +274,27 @@ function Editable({
   }
 
   const vacio = valor === undefined || valor === null || String(valor).trim() === '';
+  // Página del curso: se edita tocando el texto, sin lápiz al lado
+  if (clic) {
+    return (
+      <div className={`vivo-editable ${className}`}>
+        <span
+          role="button"
+          tabIndex={0}
+          className={`vivo-editable-texto vivo-editable-texto--clic ${vacio ? 'vacio' : ''}`}
+          title="Tocá para editar"
+          aria-label={`Editar ${etiqueta}`}
+          onClick={(e) => { e.stopPropagation(); empezar(); }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); empezar(); }
+          }}
+        >
+          {vacio ? placeholder : (formato ? formato(valor) : valor)}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className={`vivo-editable ${className}`}>
       <span className={`vivo-editable-texto ${vacio ? 'vacio' : ''}`}>{vacio ? placeholder : (formato ? formato(valor) : valor)}</span>
@@ -1960,6 +1981,7 @@ function PaginaCursoEnVivo({
         <div className="vivo-chips">
           <div className="vivo-chip-editable vivo-chip-editable--dorado">
             <Editable
+          clic
               valor={general.categoria}
               onGuardar={(categoria) => onCambiar({ categoria })}
               etiqueta="categoría"
@@ -1989,14 +2011,14 @@ function PaginaCursoEnVivo({
           ) : (
             <div className="vivo-chip-editable">
               <div className="vivo-editable">
-                <span className={`vivo-editable-texto ${general.nivel ? '' : 'vacio'}`}>{general.nivel || 'Nivel'}</span>
-                <button type="button" className="vivo-lapiz" onClick={() => setEligiendoNivel(true)} aria-label="Editar nivel" title="Editar"><IconoLapiz /></button>
+                <button type="button" className={`vivo-editable-texto vivo-editable-texto--clic ${general.nivel ? '' : 'vacio'}`} onClick={() => setEligiendoNivel(true)} aria-label="Editar nivel" title="Tocá para editar">{general.nivel || 'Nivel'}</button>
               </div>
             </div>
           )}
         </div>
 
         <Editable
+          clic
           valor={general.titulo}
           onGuardar={(titulo) => onCambiar({ titulo })}
           etiqueta="título del curso"
@@ -2007,6 +2029,7 @@ function PaginaCursoEnVivo({
         />
 
         <Editable
+          clic
           valor={general.descripcion}
           onGuardar={(descripcion) => onCambiar({ descripcion })}
           etiqueta="descripción"
@@ -2036,6 +2059,7 @@ function PaginaCursoEnVivo({
                 </button>
                 <span className="vivo-stat-texto">
                   <Editable
+          clic
                     valor={est.titulo}
                     onGuardar={(titulo) => cambiarEstadistica(i, { titulo })}
                     onVaciar={() => quitarEstadistica(i)}
@@ -2046,6 +2070,7 @@ function PaginaCursoEnVivo({
                     autoEditar={i === nuevaEstadistica}
                   />
                   <Editable
+          clic
                     valor={est.subtitulo}
                     onGuardar={(subtitulo) => cambiarEstadistica(i, { subtitulo })}
                     etiqueta="detalle del dato"
@@ -2134,6 +2159,7 @@ function PaginaCursoEnVivo({
           <div className="vivo-compra-cuerpo">
             <div className="vivo-precio-fila">
               <Editable
+          clic
                 valor={general.precio ? String(general.precio) : ''}
                 onGuardar={(precio) => onCambiar({ precio })}
                 etiqueta="precio"
@@ -2143,6 +2169,7 @@ function PaginaCursoEnVivo({
                 className="vivo-precio"
               />
               <Editable
+          clic
                 valor={general.precioOriginal ? String(general.precioOriginal) : ''}
                 onGuardar={(precioOriginal) => onCambiar({ precioOriginal })}
                 etiqueta="precio anterior"
@@ -2159,6 +2186,7 @@ function PaginaCursoEnVivo({
                 <li key={i}>
                   <span className="vivo-incluye-check"><IconoCheck /></span>
                   <Editable
+          clic
                     valor={item}
                     onGuardar={(texto) => cambiarIncluye(i, texto)}
                     onVaciar={() => quitarIncluye(i)}

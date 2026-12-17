@@ -148,8 +148,8 @@ export function SkeletonVentasAdmin() {
   return (
     <Cargando>
       <Encabezado ancho={260} />
-      <div className="admin-dash-stats admin-dash-stats--3">
-        {[0, 1, 2].map((i) => <TarjetaStat key={i} />)}
+      <div className="admin-dash-stats">
+        {[0, 1, 2, 3].map((i) => <TarjetaStat key={i} />)}
       </div>
       <div className="admin-card">
         <div className="skel-cabecera-tarjeta"><Skeleton ancho={180} alto={22} /></div>

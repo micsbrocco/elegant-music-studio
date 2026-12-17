@@ -58,6 +58,22 @@
 .vivo-lapiz:hover,
 .vivo-lapiz:focus-visible { background: var(--ui-gold-tint); color: var(--ui-gold-text); }
 .vivo-editable.editando { display: block; width: 100%; }
+/* Página del curso: el texto mismo es el botón para editar */
+.vivo-editable-texto--clic {
+  cursor: text;
+  border-radius: 6px;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+button.vivo-editable-texto--clic { cursor: pointer; }
+.vivo-editable-texto--clic:hover { background: var(--ui-gold-tint); box-shadow: inset 0 0 0 1px var(--ui-gold); }
+.vivo-editable-texto--clic:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ui-gold); }
 .vivo .vivo-editable-input {
   display: block;
   box-sizing: border-box;
@@ -560,7 +576,7 @@
 .vivo-chip:disabled { opacity: 0.6; cursor: default; }
 .vivo-chip--ok { color: var(--ui-success); border-color: color-mix(in srgb, var(--ui-success) 35%, transparent); background: var(--ui-success-tint); }
 .vivo-chip--activo { color: var(--ui-gold-text); border-color: var(--ui-gold); background: var(--ui-gold-tint); }
-.vivo-chip--peligro { color: var(--ui-text-2); }
+.vivo-chip--peligro { color: var(--ui-danger); }
 .vivo-chip--peligro:hover:not(:disabled) { color: var(--ui-danger); background: var(--ui-danger-tint); border-color: transparent; }
 
 /* Video + panel lateral (Archivos / Preguntas) */
@@ -899,6 +915,19 @@
 .vivo-chip-editable .vivo-lapiz svg { width: 11px; height: 11px; }
 .vivo-chip-editable .vivo-editable.editando { min-width: 160px; }
 .vivo-chip-editable .vivo-editable-input { margin: -4px 0 -4px -8px; width: calc(100% + 8px); padding: 3px 8px; }
+/* Chips sin lápiz: texto centrado y el chip entero reacciona al pasar el mouse */
+.vivo-chip-editable:has(.vivo-editable-texto--clic) { padding: 0; transition: box-shadow 0.15s, background 0.15s; }
+.vivo-chip-editable .vivo-editable-texto--clic {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: inherit;
+  line-height: 1.4;
+}
+.vivo-chip-editable .vivo-editable-texto--clic:hover { background: transparent; box-shadow: none; }
+.vivo-chip-editable:has(.vivo-editable-texto--clic:hover) { box-shadow: 0 0 0 1px var(--ui-gold); background: var(--ui-gold-tint); color: var(--ui-gold-text); }
+.vivo-chip-editable:has(.vivo-editable-texto--clic:focus-visible) { box-shadow: 0 0 0 2px var(--ui-gold); }
+.vivo-chip-editable .vivo-editable-texto--clic:focus-visible { box-shadow: none; }
+.vivo-chip-editable:has(.editando) { padding: 3px 12px; }
 .vivo-niveles { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .vivo-pagina-titulo {
@@ -969,6 +998,7 @@
 .vivo-stat-texto .vivo-lapiz { width: 20px; height: 20px; }
 .vivo-stat-texto .vivo-lapiz svg { width: 11px; height: 11px; }
 .vivo-stat-quitar { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; opacity: 0; }
+.vivo-stat--editable { padding-right: 34px; }
 .vivo-stat:hover .vivo-stat-quitar,
 .vivo-stat:focus-within .vivo-stat-quitar { opacity: 1; }
 .vivo-stat--agregar {
@@ -1294,6 +1324,12 @@
 .vivo-instructor-rol { font-size: 12.5px; font-weight: 600; color: var(--ui-gold-text); }
 .vivo-instructor-rol .vivo-lapiz { width: 20px; height: 20px; }
 .vivo-instructor-rol .vivo-lapiz svg { width: 11px; height: 11px; }
+/* Lápiz siempre en la misma columna, al final de los datos */
+.vivo-instructor-rol:not(.editando) { width: 100%; }
+.vivo-instructor-rol:not(.editando) .vivo-editable-texto { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Lápiz centrado en la fila, a la altura del ojo y la X */
+.vivo-instructor-datos { position: relative; padding-right: 28px; }
+.vivo-instructor-rol:not(.editando) .vivo-lapiz { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .vivo-instructor-visible { color: var(--ui-success); }
 .vivo-instructores-agregar { display: flex; gap: 8px; padding-top: 4px; border-top: 1px dashed var(--ed-border); padding-top: 12px; }
 .vivo-instructores-agregar select { flex: 1; min-width: 0; height: 38px; }
@@ -1354,6 +1390,11 @@
 .vivo-modulo-info > .vivo-editable .vivo-lapiz { grid-column: 2; grid-row: 1 / 3; }
 .vivo-modulo-info > .vivo-editable.editando { grid-column: 1 / -1; grid-row: 2; }
 .vivo-clase-titulo:not(.editando) .vivo-editable-texto { flex: 1; }
+/* El lápiz de las clases deja libre la columna del tacho: así queda en la misma
+ * columna que el lápiz del módulo */
+.vivo-clase-titulo .vivo-lapiz { margin-right: 32px; }
+/* Tacho del módulo siempre visible y en rojo */
+.vivo-modulo-tarjeta .vivo-modulo-eliminar { opacity: 1; color: var(--ui-danger); }
 
 /* ---------- Celular ---------- */
 .vivo-ayuda-tactil,

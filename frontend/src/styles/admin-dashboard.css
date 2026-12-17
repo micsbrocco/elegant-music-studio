@@ -392,18 +392,11 @@
 .admin-main {
   flex: 1;
   padding: var(--ui-s-8) var(--ui-s-8) 56px;
-  max-width: 1400px;
+  /* Mismo ancho en todas las pantallas del panel (Resumen, Ventas, Cursos, Alumnos…) */
+  max-width: 1760px;
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
-}
-/* "Gestionar Cursos" usa más ancho que el resto de las pantallas de admin,
-   para que la tabla de cursos respire. */
-.admin-main:has(.admin-gestionar-cursos) {
-  max-width: 1680px;
-}
-.admin-main:has(.admin-dash) {
-  max-width: 1760px;
 }
 
 /* ---- Sidebar colapsable (menos de 1024px) ---- */
@@ -1925,10 +1918,12 @@
   cursor: pointer;
   padding-right: 2px;
 }
-.admin-filtro-select select:focus {
+.admin-filtro-select select:focus,
+.admin-card .admin-filtro-select select:focus-visible,
+.admin-dash .admin-filtro-select select:focus-visible {
   outline: none;
+  box-shadow: none;
 }
-.admin-filtro-select:focus-within,
 .admin-filtro-boton:focus-visible {
   outline: none;
   box-shadow: var(--ui-focus);
@@ -2330,7 +2325,8 @@
   white-space: normal;
 }
 .admin-alumnos-grid .admin-persona-detalle {
-  max-width: 220px;
+  /* Email completo: usa el espacio libre de la fila */
+  max-width: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2343,9 +2339,6 @@
 }
 .admin-alumnos-grid .admin-tabla-acciones {
   flex-wrap: nowrap;
-}
-.admin-alumnos-grid .admin-persona-detalle {
-  max-width: 170px;
 }
 .admin-alumnos-grid .admin-tabla-accion {
   padding: 6px 12px;

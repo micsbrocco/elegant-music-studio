@@ -38,6 +38,13 @@ function IconoTicket() {
     </svg>
   );
 }
+function IconoNeto() {
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="2" y="6" width="20" height="13" rx="2" /><path d="M2 10h20" /><path d="M16 15h2" />
+    </svg>
+  );
+}
 function IconoAlumnos() {
   return (
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -137,7 +144,7 @@ function AdminVentas() {
         {cargando && <span className="admin-filtros-cargando" aria-live="polite">Actualizando…</span>}
       </div>
 
-      <div className={`admin-dash-stats admin-dash-stats--3 ${cargando ? 'admin-actualizando' : ''}`}>
+      <div className={`admin-dash-stats ${cargando ? 'admin-actualizando' : ''}`}>
         <div className="admin-dash-stat admin-dash-stat--ingresos">
           <div className="admin-dash-stat-top">
             <div className="admin-dash-stat-icono"><IconoVentas /></div>
@@ -146,19 +153,21 @@ function AdminVentas() {
               <p className="admin-dash-stat-titulo">Recaudado</p>
             </div>
           </div>
-          <div className="admin-recaudado-desglose">
-            <div>
-              <span title="Comisión de Mercado Pago">Comisión MP</span>
-              <span>−{formatearMoneda(resumen.comisiones)}</span>
-            </div>
-            <div className="admin-recaudado-neto">
-              <span>Neto recibido</span>
-              <span>{formatearMoneda(resumen.neto)}</span>
-            </div>
-          </div>
           <p className="admin-dash-stat-nota">
             {periodo[0].toUpperCase() + periodo.slice(1)}
             {resumen.devuelto > 0 && <> · {formatearMoneda(resumen.devuelto)} devueltos</>}
+          </p>
+        </div>
+        <div className="admin-dash-stat admin-dash-stat--inscripciones">
+          <div className="admin-dash-stat-top">
+            <div className="admin-dash-stat-icono"><IconoNeto /></div>
+            <div className="admin-dash-stat-texto">
+              <p className="admin-dash-stat-valor">{formatearMoneda(resumen.neto)}</p>
+              <p className="admin-dash-stat-titulo">Neto recibido</p>
+            </div>
+          </div>
+          <p className="admin-dash-stat-nota" title="Comisión de Mercado Pago">
+            Comisión MP: −{formatearMoneda(resumen.comisiones)}
           </p>
         </div>
         <div className="admin-dash-stat admin-dash-stat--ticket">
