@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { resetearPasswordRequest } from '../services/authService';
+import { useAuth } from '../context/AuthContext';
 import logoElegant from '../assets/logo-elegant.png';
 
 function ResetearPassword() {
@@ -14,6 +15,7 @@ function ResetearPassword() {
   const [cargando, setCargando] = useState(false);
 
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -22,7 +24,9 @@ function ResetearPassword() {
 
     try {
       await resetearPasswordRequest(token, nuevaPassword);
-      setMensaje('Contraseña actualizada. Ya podés iniciar sesión.');
+      // Con la contraseña nueva se cierra la sesión acá y en las otras pestañas
+      logout();
+      setMensaje('Contraseña actualizada. Iniciá sesión con tu contraseña nueva.');
       setTimeout(() => navigate('/login'), 2000); // espera 2seg y redirige
     } catch (err) {
       setError(err.response?.data?.error || 'Error al resetear la contraseña');

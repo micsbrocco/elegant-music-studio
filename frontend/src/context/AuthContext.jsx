@@ -1,4 +1,4 @@
-import { createContext, useState, useContext, useEffect } from 'react';
+import { createContext, useState, useContext, useEffect, useRef } from 'react';
 import { guardarToken, renovarSesion, cerrarSesionServidor, esperarArranque } from '../services/api';
 
 const AuthContext = createContext();
@@ -8,6 +8,21 @@ const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
+  // Avisa a las otras pestañas abiertas cuando se cierra la sesión
+  const canal = useRef(null);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return undefined;
+    const c = new BroadcastChannel('elegant-sesion');
+    c.onmessage = (e) => {
+      if (e.data === 'cerrada') {
+        guardarToken(null);
+        setUsuario(null);
+      }
+    };
+    canal.current = c;
+    return () => c.close();
+  }, []);
 
   useEffect(() => {
     // Restos de la versión anterior, que guardaba el token en el navegador
@@ -39,6 +54,7 @@ export function AuthProvider({ children }) {
   function logout() {
     cerrarSesionServidor();
     setUsuario(null);
+    canal.current?.postMessage('cerrada');
   }
 
   return (
