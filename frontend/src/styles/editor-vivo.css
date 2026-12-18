@@ -1568,3 +1568,12 @@ button.vivo-editable-texto--clic { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .vivo-aviso-error { animation: none; } }
 .admin-tema-oscuro .vivo-aviso-error { background: #3a1c1c; border-color: #6e2c2c; color: #ffb4ab; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 .admin-tema-oscuro .vivo-aviso-error-cerrar:hover { background: rgba(255, 180, 171, 0.14); }
+
+/* ---------- Video + Archivos/Preguntas en notebooks ----------
+ * El video no se estira al alto del panel lateral (eso lo agrandaba y lo
+ * superponía), y en pantallas medianas el panel pasa debajo del video. */
+.vivo-video-fila { align-items: start; }
+.vivo-video-fila > .vivo-video { width: 100%; max-width: 100%; min-width: 0; }
+@media (max-width: 1700px) {
+  .vivo-video-fila { grid-template-columns: minmax(0, 1fr); }
+}
