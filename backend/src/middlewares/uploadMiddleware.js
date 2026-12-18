@@ -30,7 +30,11 @@ function filtroArchivoLeccion(req, file, cb) {
     'image/png',
     'image/webp',
   ];
-  if (tiposPermitidos.includes(file.mimetype)) {
+  // Cada compu puede informar el mismo formato con otro nombre (por ejemplo un WAV como
+  // "audio/wave" o "audio/vnd.wave"): por eso también se acepta por la extensión.
+  const extensionesPermitidas = ['pdf', 'zip', 'mp3', 'wav', 'mp4', 'doc', 'docx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'webp'];
+  const extension = String(file.originalname || '').split('.').pop().toLowerCase();
+  if (tiposPermitidos.includes(file.mimetype) || extensionesPermitidas.includes(extension)) {
     cb(null, true);
   } else {
     const error = new Error('Tipo de archivo no permitido. Subí un PDF, ZIP, audio, video, Word, PowerPoint o imagen.');
